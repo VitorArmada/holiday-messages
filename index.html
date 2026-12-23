@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://graph.facebook.com; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://api.ycloud.com; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Holiday messages</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
@@ -364,16 +364,18 @@ const ACT={
  menu:b=>menu(b,[['plus','Add clients',()=>openAdd()],['copy','Copy list as backup',copy],null,...(S.people.length?[['chat',S.people.every(p=>p.f==='t')?'Make everyone Formal':'Make everyone Informal',()=>{const f=S.people.every(p=>p.f==='t')?'v':'t';change('Everyone is now '+(f==='t'?'Informal.':'Formal.'),()=>{for(const p of S.people)p.f=f})}]]:[]),['redo','Send this occasion again',()=>change('Everyone is marked as not sent.',()=>{delete S.sent[S.occ]})]]),
  occ:b=>menu(b,[...occs().map(o=>[o[0]===S.occ?'ok':'',o[1],()=>{S.occ=o[0];save();draw()}])]),
  person:b=>{const p=who(),i=items().find(x=>x.id===sel);menu(b,[['sig','First name: '+hi(p),()=>greet(p)],['pen','Edit contact name',()=>ask('Edit contact name','Name in your list',p.n,v=>{p.n=v;save();draw()})],['ban',p.x?'Allow contact':'Do not contact',ACT.block],null,['bin','Delete client',()=>{const n=after(i);change(hi(p)+' was deleted.',()=>{S.people=S.people.filter(x=>x!==p);sel=n})},'bad']])}};
-// Sending through Meta. The token lives only in this variable: it is never saved and goes only to graph.facebook.com.
+// Sending from the person’s own number, through YCloud, a Meta partner. The key lives only in this variable: it is never saved and goes only to api.ycloud.com.
 
-const B={tok:'',on:false,busy:false,back:false,name:'',num:'',lim:250,tpls:[],t:null,map:[],file:null,url:'',media:null,pick:new Set(),agree:false,run:null};
-const SAMEAS={feliz_ano_novo:'ano',feliz_natal:'natal'};
-const WHY={190:'The token expired or is wrong. Make a new one on Meta’s Step 1 page and connect again.',0:'Meta did not accept the token. Make a new one and connect again.',200:'The token does not have permission for this account.',10:'The token does not have permission for this account.',100:'Meta did not accept the request. Check the two ID numbers.',131030:'This phone is not on the test number’s list. Add it on Meta’s Step 1 page.',132001:'This message is not approved yet.',132000:'The message’s variables do not match.',132012:'The message’s variables do not match.',132018:'The message’s variables do not match.',132015:'Meta paused this message.',132016:'Meta disabled this message.',131042:'There is a problem with the payment method in Meta.',134011:'Meta’s payment terms still need to be accepted.',131049:'WhatsApp limits promotional messages to this person. Wait at least a day.',131050:'This person turned off promotional messages.',131026:'Could not be delivered. The number may not have WhatsApp.',130403:'This person cannot be contacted.',131048:'WhatsApp limited this number. Stop for today.',131064:'WhatsApp limited this number. Stop for today.',131053:'Meta did not accept the image. Use a normal JPG or PNG.',368:'Meta blocked this account for now.'};
-const FATAL=new Set([190,0,200,10,100,132001,132000,132012,132018,132015,132016,131042,134011,131048,131064,131053,368]),SLOW=new Set([4,80007,130429,131056]);
+const B={tok:'',on:false,busy:false,back:false,name:'',num:'',nums:[],bal:'',lim:250,tpls:[],t:null,map:[],file:null,own:false,url:'',media:null,pick:new Set(),agree:false,run:null};
+const same=t=>/natal|christmas/i.test(t.name)?'natal':/ano_?novo|feliz_ano|new_?year/i.test(t.name)?'ano':'';
+const WHY={UNAUTHORIZED:'YCloud did not accept this key. Copy it again from Developers, then API key.',BALANCE_INSUFFICIENT:'There is not enough balance in YCloud. Top it up, then send to the rest.',ACCOUNT_LIMITED:'YCloud is limiting this account. A trial account can only message numbers it has checked first.',ACCOUNT_UNAVAILABLE:'This YCloud account is not available. Contact their support.',WHATSAPP_PHONE_NUMBER_UNAVAILABLE:'This number is not ready to send yet. Check it in YCloud.',WHATSAPP_TEMPLATE_UNAVAILABLE:'This message is not approved yet.',WHATSAPP_WABA_UNAVAILABLE:'The WhatsApp account is not ready yet. Check it in YCloud.',FORBIDDEN:'YCloud does not allow this for the account.',CONTENT_PROHIBITED:'YCloud did not allow this message.',CONTENT_TOO_LARGE:'The image is too big.',RECIPIENT_UNSUBSCRIBED:'This person asked not to get messages.',RECIPIENT_IN_BLOCK_LIST:'This person is blocked in YCloud.',NO_NUMBER:'No WhatsApp number is connected in YCloud yet. Connect it there first.',
+ 132001:'This message is not approved yet.',132000:'The message’s variables do not match.',132012:'The message’s variables do not match.',132018:'The message’s variables do not match.',132015:'Meta paused this message.',132016:'Meta disabled this message.',131042:'Meta reports a payment problem on this account. Check it in YCloud.',131031:'Meta restricted this account for now.',131049:'WhatsApp limits promotional messages to this person. Wait at least a day.',131050:'This person turned off promotional messages.',131026:'Could not be delivered. The number may not have WhatsApp.',130403:'This person is blocked on WhatsApp.',131021:'This is the number the messages are sent from.',131048:'WhatsApp limited this number. Stop for today.',131064:'WhatsApp limited this number. Stop for today.',131053:'Meta did not accept the image. Use a normal JPG or PNG.',131045:'The number is not registered correctly. Check it in YCloud.',133010:'The number is not registered correctly. Check it in YCloud.',368:'Meta blocked this account for now.'};
+const FATAL=new Set(['UNAUTHORIZED','BALANCE_INSUFFICIENT','ACCOUNT_LIMITED','ACCOUNT_UNAVAILABLE','WHATSAPP_PHONE_NUMBER_UNAVAILABLE','WHATSAPP_TEMPLATE_UNAVAILABLE','WHATSAPP_WABA_UNAVAILABLE','FORBIDDEN','CONTENT_PROHIBITED','CONTENT_TOO_LARGE','NOT_FOUND','100','132001','132000','132012','132018','132015','132016','131042','131031','131048','131064','131053','131045','133010','368']),SLOW=new Set(['TOO_MANY_REQUESTS','ACCOUNT_RATE_LIMITED','SENDER_RATE_LIMITED','130429','131056']),UNCLEAR=new Set(['','INTERNAL_SERVER_ERROR','SERVICE_UNAVAILABLE','1','2','131000','131016']);
+const oops=(code,text)=>Object.assign(new Error(text||code),{code:String(code??'')});
 async function api(path,opt={}){const c=new AbortController(),k=setTimeout(()=>c.abort(),30000);
- try{const r=await fetch('https://graph.facebook.com/v27.0/'+path,{...opt,signal:c.signal,credentials:'omit',referrerPolicy:'no-referrer',headers:{Authorization:'Bearer '+B.tok,...opt.headers}}),j=await r.json();
-  if(!r.ok||j.error){const e=new Error(j.error?.message||'Error '+r.status);e.code=j.error?.code;throw e}return j}finally{clearTimeout(k)}}
-const reason=e=>WHY[e.code]||(e.code===undefined?'No answer from Meta. Check the internet connection.':`Meta said: ${e.message}`);
+ try{const r=await fetch('https://api.ycloud.com/v2/'+path,{...opt,signal:c.signal,credentials:'omit',referrerPolicy:'no-referrer',headers:{'X-API-Key':B.tok,...opt.headers}}),j=await r.json();
+  if(!r.ok||j.error){const e=j.error||{},m=e.whatsappApiError;throw oops(m?.code??e.code??(r.status>=500?'SERVICE_UNAVAILABLE':r.status),m?.error_user_msg||m?.message||e.message)}return j}finally{clearTimeout(k)}}
+const reason=e=>WHY[e.code]||(UNCLEAR.has(e.code??'')?'No clear answer from YCloud. Check the internet connection and try again.':`Refused: ${e.message}`);
 const part=(t,k)=>(t.components||[]).find(c=>c.type===k);
 const names=t=>[...new Set([...(part(t,'BODY')?.text||'').matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map(m=>m[1]))];
 const needsImage=t=>part(t,'HEADER')?.format==='IMAGE';
@@ -382,16 +384,17 @@ const VAR={name:'First name',year:'Year',signature:'Signature'};
 const value=(v,p)=>String(v.k==='name'?hi(p):v.k==='year'?year():v.k==='signature'?S.sig:v.t||'').replace(/\s+/g,' ').trim();
 const filled=(t,p)=>names(t).reduce((s,n,i)=>s.replace(new RegExp('\\{\\{\\s*'+n+'\\s*\\}\\}','g'),()=>value(B.map[i],p)||`{{${n}}}`),part(t,'BODY').text);
 const blog=()=>{const k=B.t.name+'|'+B.t.language;return(S.blast??={})[k]??={}};
-const already=p=>{const l=blog()[p.id];return l&&l.s!=='fail'&&Date.now()-l.at<60*864e5?l.s:S.sent[SAMEAS[B.t.name]]?.[p.id]===2?'hand':''};
+const already=p=>{const l=blog()[p.id];return l&&l.s!=='fail'&&Date.now()-l.at<60*864e5?l.s:S.sent[same(B.t)]?.[p.id]===2?'hand':''};
 const today24=()=>{const s=new Set();for(const g of Object.values(S.blast||{}))for(const[id,l]of Object.entries(g))if(l.s!=='fail'&&Date.now()-l.at<864e5)s.add(id);return s};
 const people=()=>S.people.filter(p=>!p.x).sort((a,b)=>a.n.localeCompare(b.n,'pt'));
 const over=()=>{const d=today24();return[...B.pick].filter(id=>!d.has(id)).length+d.size-B.lim};
 
-function openBlast(){if(!B.on){settings();B.back=true;$('b-tok')?.focus();$('s-meta').scrollIntoView({block:'nearest'});return}if(B.run&&!B.run.on)B.run=null;setPick();drawBlast();$('dblast').showModal()}
+function openBlast(){if(!B.on){settings();B.back=true;$('b-tok')?.focus();$('s-meta').scrollIntoView({block:'nearest'});return}if(B.run&&!B.run.on)B.run=null;const m=match();if(m&&(!B.t||same(B.t)!==S.occ))setTpl(m);else if(B.t)autoPic(B.t);setPick();drawBlast();$('dblast').showModal()}
+const match=()=>{const L=B.tpls.filter(t=>usable(t)&&same(t)===S.occ);return L.find(t=>/^pt/.test(t.language))||L[0]};
 const setPick=()=>{B.agree=false;B.pick=new Set(B.t?ticked().filter(p=>!already(p)&&!unsure(p)).map(p=>p.id):[])};
-function drawMeta(){$('s-meta').innerHTML='<span>Sending through Meta</span>'+(B.on?`<div class="from">${ic('ok')}<span>Connected to <b>${esc(B.name)}</b> ${esc(B.num)}</span><button type="button" class="link" data-act="bbye">Disconnect</button></div>`:
-`<label class="f">Access token<input id="b-tok" type="password" autocomplete="off" spellcheck="false" placeholder="EAA…"></label><div class="two"><label class="f">Phone Number ID<input id="b-pid" inputmode="numeric" autocomplete="off" value="${esc(S.api?.pid||'')}"></label><label class="f">Messaging account ID<input id="b-wid" inputmode="numeric" autocomplete="off" value="${esc(S.api?.wid||'')}"></label></div>
-<p class="err" id="s-err" role="alert"></p><button type="button" class="btn" data-act="bcon" id="b-con" ${B.busy?'disabled':''}>${B.busy?'Connecting…':'Connect'}</button><p class="note">All three are on Meta’s <b>Step 1. Try it out</b> page. The token is never saved: paste it again after you close or reload this page.</p>`)}
+function drawMeta(){$('s-meta').innerHTML='<span>Send from your WhatsApp number</span>'+(B.on?`<div class="from">${ic('ok')}<span>Connected to <b>${esc(B.name)}</b> ${esc(B.num)}${B.bal?`<br><small>Balance: ${esc(B.bal)}</small>`:''}</span>${B.nums.length>1?'<button type="button" class="link" data-act="bnum">Other number</button>':''}<button type="button" class="link" data-act="bbye">Disconnect</button></div>`:
+`<label class="f">YCloud key<input id="b-tok" type="password" autocomplete="off" spellcheck="false"></label>
+<p class="err" id="s-err" role="alert"></p><button type="button" class="btn" data-act="bcon" id="b-con" ${B.busy?'disabled':''}>${B.busy?'Connecting…':'Connect'}</button><p class="note">In YCloud, open <b>Developers</b>, then <b>API key</b>. Treat it like a password and never share it. It is not saved here: paste it again after you close or reload this page.</p>`)}
 function drawBlast(){const o=$('bl'),f=$('blf');$('t5').textContent=B.run?(B.run.on?'Sending':'Finished'):'Send message';$('dblast').classList.toggle('wide',!B.run);
  if(B.run){drawRun();return}
  const T=B.tpls.filter(usable),wait=B.tpls.filter(t=>['PENDING','IN_APPEAL'].includes(t.status)).map(t=>t.name);
@@ -410,30 +413,36 @@ function count(){const n=B.pick.size,p=ticked().find(p=>B.pick.has(p.id))||ticke
  $('b-text').textContent=filled(B.t,p);$('b-n').textContent=n===ticked().length?'Who gets it':`Who gets it: ${n} of the ${ticked().length} you ticked`;
  $('berr').textContent=x>0?`This account can message ${B.lim} new people a day. Untick ${x}.`:miss&&B.map.some(v=>v.k==='signature'&&!S.sig)?'Add your signature in Settings first.':'';
  $('b-go').innerHTML=ic('send')+many(n);$('b-go').disabled=!n||!B.agree||miss||x>0||(needsImage(B.t)&&!B.file)}
-function setTpl(t){B.t=t||null;B.agree=false;B.pick.clear();if(!t)return;const b=part(t,'BODY'),ex=b.example?.body_text?.[0]||[],nx=b.example?.body_text_named_params||[],V=names(t);
+function setFile(f){B.file=f;B.media=null;if(B.url)URL.revokeObjectURL(B.url);B.url=f?URL.createObjectURL(f):''}
+function autoPic(t){if(B.own||!needsImage(t))return;const x=picOf(same(t)||S.occ).src,m=/^data:(image\/(?:jpeg|png));base64,(.+)$/.exec(x||'');setFile(m?new File([Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0))],'Picture from Settings',{type:m[1]}):null)}
+function setTpl(t){if(t&&t!==B.t)B.own=false;B.t=t||null;B.agree=false;B.pick.clear();if(!t)return;const b=part(t,'BODY'),ex=b.example?.body_text?.[0]||[],nx=b.example?.body_text_named_params||[],V=names(t);
  B.map=V.map((n,i)=>{const e=String(ex[i]??nx.find(x=>x.param_name===n)?.example??'');return/^20\d\d$/.test(e)?{k:'year'}:i===0?{k:'name'}:i===V.length-1||/sign|assin|consultor/i.test(n)?{k:'signature'}:{k:'text',t:e}});
- setPick()}
-async function load(){const T=await api(S.api.wid+'/message_templates?fields=name,status,language,category,components&limit=200');B.tpls=T.data||[];const L=B.tpls.filter(usable);setTpl(L.find(t=>t.language==='pt_PT')||L[0])}
-async function connect(){if(B.busy||B.on)return;const e=$('s-err'),tok=$('b-tok').value.replace(/^\s*Bearer\s+/i,'').replace(/\s/g,''),pid=$('b-pid').value.replace(/\D/g,''),wid=$('b-wid').value.replace(/\D/g,''),g=$('b-con');
- if(!tok||!pid||!wid){e.textContent='Fill in all three.';return}
- B.busy=true;g.disabled=true;g.textContent='Connecting…';e.textContent='';B.tok=tok;S.api={pid,wid};
- try{let n;try{n=await api(pid+'?fields=display_phone_number,verified_name,whatsapp_business_manager_messaging_limit')}catch(x){if(x.code!==100)throw x;n=await api(pid+'?fields=display_phone_number,verified_name')}
-  const m=/TIER_(\d+)(K?)/.exec(n.whatsapp_business_manager_messaging_limit||'');B.lim=/UNLIM/.test(n.whatsapp_business_manager_messaging_limit||'')?Infinity:m?m[1]*(m[2]?1000:1):250;
-  B.name=n.verified_name||'WhatsApp';B.num=n.display_phone_number||'';await load();save();B.busy=false;B.on=true;const back=B.back&&$('dset').open;drawMeta();if(back){$('dset').close();openBlast()}}
+ autoPic(t);setPick()}
+async function load(){const n=B.nums.find(x=>x.phoneNumber===B.num),L=[];
+ for(let i=1;i<=5;i++){const T=await api(`whatsapp/templates?limit=100&page=${i}`+(n?.wabaId?'&filter.wabaId='+encodeURIComponent(n.wabaId):''));L.push(...(T.items||[]));if((T.items||[]).length<100)break}
+ B.tpls=L;const U=L.filter(usable);setTpl(match()||U.find(t=>/^pt/.test(t.language))||U[0]);
+ try{const b=await api('balance');B.bal=Number.isFinite(b.amount)?b.amount.toFixed(2)+' '+(b.currency||''):''}catch(x){B.bal=''}}
+function useNumber(n){B.num=n.phoneNumber;B.name=n.verifiedName||n.ycloudName||'WhatsApp';B.media=null;S.from=n.phoneNumber;
+ const l=n.whatsappBusinessManagerMessagingLimit||n.messagingLimit||'',m=/TIER_(\d+)(K?)/.exec(l);B.lim=/UNLIM/.test(l)?Infinity:m?m[1]*(m[2]?1000:1):250}
+async function connect(){if(B.busy||B.on)return;const e=$('s-err'),tok=$('b-tok').value.replace(/\s/g,''),g=$('b-con');
+ if(!tok){e.textContent='Paste the key first.';return}
+ B.busy=true;g.disabled=true;g.textContent='Connecting…';e.textContent='';B.tok=tok;
+ try{const N=(await api('whatsapp/phoneNumbers?limit=100')).items||[],up=N.filter(n=>!n.status||n.status==='CONNECTED');if(!up.length)throw oops('NO_NUMBER');
+  B.nums=up;useNumber(up.find(n=>n.phoneNumber===S.from)||up[0]);await load();delete S.api;save();B.busy=false;B.on=true;const back=B.back&&$('dset').open;drawMeta();if(back){$('dset').close();openBlast()}}
  catch(x){B.tok='';B.busy=false;const g=$('b-con'),e=$('s-err');if(g){g.disabled=false;g.textContent='Connect'}if(e)e.textContent=reason(x)}}
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
 async function sendAll(){const t=B.t,L=ticked().filter(p=>B.pick.has(p.id));if(!L.length)return;$('b-go').disabled=true;before=null;$('toast').hidden=true;
- const R=B.run={on:true,stop:false,L,res:{},note:'',pid:S.api.pid};drawBlast();
- const put=(p,s,why)=>{R.res[p.id]={s,why};blog()[p.id]={s,at:Date.now()};before=null;const o=SAMEAS[t.name];if(o&&s==='ok')(S.sent[o]??={})[p.id]=2;if(s==='ok')touched(p.id,2);save();drawRun()};
+ const R=B.run={on:true,stop:false,L,res:{},note:'',from:B.num};drawBlast();
+ const put=(p,s,why)=>{R.res[p.id]={s,why};blog()[p.id]={s,at:Date.now()};before=null;const o=same(t);if(o&&s==='ok')(S.sent[o]??={})[p.id]=2;if(s==='ok')touched(p.id,2);save();drawRun()};
  try{
-  if(needsImage(t)&&!B.media){const d=new FormData();d.append('messaging_product','whatsapp');d.append('type',B.file.type);d.append('file',B.file,B.file.type==='image/png'?'image.png':'image.jpg');B.media=(await api(R.pid+'/media',{method:'POST',body:d})).id}
+  if(needsImage(t)&&!B.media){const d=new FormData();d.append('file',B.file,B.file.type==='image/png'?'image.png':'image.jpg');B.media=(await api(`whatsapp/media/${encodeURIComponent(R.from)}/upload`,{method:'POST',body:d})).id;if(!B.media)throw oops('131053')}
   for(const p of L){if(R.stop)break;if(p.x)continue;put(p,'check','Sending…');
    const V=names(t),C=[];if(needsImage(t))C.push({type:'header',parameters:[{type:'image',image:{id:B.media}}]});
    if(V.length)C.push({type:'body',parameters:V.map((n,i)=>({type:'text',...(/^\d+$/.test(n)?{}:{parameter_name:n}),text:value(B.map[i],p)}))});
-   const body=JSON.stringify({messaging_product:'whatsapp',recipient_type:'individual',to:p.p.slice(1),type:'template',template:{name:t.name,language:{code:t.language},...(C.length?{components:C}:{})}});
-   let tries=0,end=false;for(;;){try{const r=await api(R.pid+'/messages',{method:'POST',headers:{'Content-Type':'application/json'},body});const st=r.messages?.[0]?.message_status;put(p,'ok',st&&st!=='accepted'?'WhatsApp is holding it for a check':'');break}
+   const body=JSON.stringify({from:R.from,to:p.p,type:'template',template:{name:t.name,language:{code:t.language},...(C.length?{components:C}:{})}});
+   let tries=0,end=false;for(;;){try{const r=await api('whatsapp/messages/sendDirectly',{method:'POST',headers:{'Content-Type':'application/json'},body});if(r.status==='failed')throw oops(r.errorCode||r.whatsappApiError?.code||'FAILED',r.errorMessage||'the message failed');put(p,'ok',r.metaMessageStatus==='held_for_quality_assessment'?'WhatsApp is holding it for a check':'');break}
     catch(x){if(SLOW.has(x.code)&&tries++<2&&!R.stop){await nap(R.wait??15000);continue}
-     if(x.code===undefined||[1,2,131000,131016].includes(x.code)){put(p,'check','No clear answer. Check in WhatsApp before trying again.');R.note=reason(x);end=true}
+     if(UNCLEAR.has(x.code??'')||typeof x.code!=='string'){put(p,'check','No clear answer. Check in WhatsApp before trying again.');R.note=reason(x);end=true}
      else{put(p,'fail',reason(x));if(FATAL.has(x.code)||SLOW.has(x.code)){R.note=reason(x);end=true}}break}}
    if(end)break;await nap(R.gap??1200)}
  }catch(x){R.note=reason(x)}
@@ -443,7 +452,7 @@ function drawRun(){const R=B.run,v=Object.values(R.res),n=k=>v.filter(x=>x.s===k
 <ul class="ticks">${R.L.filter(p=>R.res[p.id]).reverse().slice(0,300).map(p=>{const r=R.res[p.id],s=r.why==='Sending…'?'':r.s;return`<li class="r"><b>${esc(p.n)}</b><span class="${s==='fail'?'bad':''}">${esc(r.why||'Sent')}</span>${s?ic(W[s],s==='ok'?'tick two':s==='fail'?'bad':''):''}</li>`}).join('')}</ul>${R.on?'':'<p class="note">Meta confirms it took the message, not that it reached the phone.</p>'}`;
  $('blf').innerHTML=R.on?`<button type="button" class="btn" data-act="bstop" ${R.stop?'disabled':''}>${R.stop?'Stopping…':'Stop'}</button>`:(ticked().length?'<button type="button" class="btn" data-act="bmore">Send to the rest</button>':'')+'<button type="button" class="btn go" data-act="close">Done</button>'}
 Object.assign(ACT,{blast:openBlast,
- bbye:()=>{B.tok='';B.on=false;B.tpls=[];B.t=null;B.media=null;drawMeta();$('b-tok').focus()},bcon:connect,bset:()=>{$('dblast').close();settings();B.back=true},
+ bbye:()=>{B.tok='';B.on=false;B.tpls=[];B.t=null;B.media=null;drawMeta();$('b-tok').focus()},bcon:connect,bnum:b=>menu(b,B.nums.map(n=>[n.phoneNumber===B.num?'ok':'',(n.verifiedName||'')+' '+n.phoneNumber,async()=>{useNumber(n);save();try{await load()}catch(e){toast(reason(e))}drawMeta()}])),bset:()=>{$('dblast').close();settings();B.back=true},
  bagain:async()=>{try{await load()}catch(e){toast(reason(e))}drawBlast()},
  btpl:b=>menu(b,B.tpls.filter(usable).map(t=>[t===B.t?'ok':'',t.name+' ('+t.language+')',()=>{setTpl(t);drawBlast()}])),
  bvar:b=>{const i=+b.dataset.i;menu(b,[...Object.entries(VAR),['text','Fixed text']].map(([k,l])=>[B.map[i].k===k?'ok':'',l,()=>{B.map[i]={k,t:''};drawBlast()}]))},
@@ -453,7 +462,7 @@ $('fblast').onsubmit=e=>{e.preventDefault();if(!B.run&&B.t&&!$('b-go').disabled)
 $('bl').oninput=e=>{const d=e.target.dataset;if(d.fix!==undefined){B.map[d.fix].t=e.target.value;count()}};
 $('dblast').onchange=e=>{const t=e.target;if(t.dataset.p){t.checked?B.pick.add(t.dataset.p):B.pick.delete(t.dataset.p);B.agree=false;$('b-agree').checked=false;count()}
  if(t.id==='b-agree'){B.agree=t.checked;count()}
- if(t.id==='b-img'){const f=t.files[0];if(!f)return;if(!/^image\/(jpeg|png)$/.test(f.type)||f.size>5*1048576){$('berr').textContent='Use a JPG or PNG up to 5 MB.';return}B.file=f;B.media=null;if(B.url)URL.revokeObjectURL(B.url);B.url=URL.createObjectURL(f);drawBlast()}};
+ if(t.id==='b-img'){const f=t.files[0];if(!f)return;if(!/^image\/(jpeg|png)$/.test(f.type)||f.size>5*1048576){$('berr').textContent='Use a JPG or PNG up to 5 MB.';return}B.own=true;setFile(f);drawBlast()}};
 $('dblast').oncancel=e=>{if(B.run?.on)e.preventDefault()};$('dblast').onclose=()=>{if(B.run&&!B.run.on&&!$('dblast').open)B.run=null};
 addEventListener('beforeunload',e=>{if(B.run?.on)e.preventDefault()});
 
