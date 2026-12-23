@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://graph.facebook.com; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Holiday messages</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<style>
+:root{color-scheme:dark;--bg:#0b141a;--panel:#111b21;--bar:#202c33;--on:#2a3942;--line:#22303a;--ink:#e9edef;--soft:#9fb0ba;--green:#00a884;--mint:#3ddab4;--deep:#0a332c;--bub:#005c4b;--blue:#53bdeb;--red:#ff8a94}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI","Helvetica Neue",Helvetica,Arial,sans-serif;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+h1,h2,p{margin:0}
+#app{height:100%;display:grid;grid-template-columns:clamp(290px,34%,430px) minmax(0,1fr)}
+.side{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.head{height:64px;flex:none;display:flex;align-items:center;gap:6px;padding:0 12px 0 18px}
+.head h1{font-size:21px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#c4d0d7;flex:none;transition:background .15s}
+.icon:hover,.icon[aria-expanded=true]{background:var(--on)}
+.icon.add{background:var(--green);color:#06231c;width:40px;height:40px}.icon.add:hover{background:#06c39a}
+.find{margin:2px 12px 10px;position:relative}
+.find svg{position:absolute;left:14px;top:9px;color:var(--soft);pointer-events:none}
+.find input{width:100%;height:40px;border:0;border-radius:20px;background:var(--bar);padding:0 16px 0 48px}
+input::placeholder,textarea::placeholder{color:#8fa1ab;opacity:1}
+.chips{display:flex;gap:8px;padding:0 12px 12px;flex-wrap:wrap}
+.chip{height:34px;padding:0 14px;border-radius:17px;background:var(--bar);color:#c0ccd3;font-size:14px;white-space:nowrap}
+.chip:hover{background:var(--on)}.chip[aria-pressed=true]{background:var(--deep);color:var(--mint)}
+#list{flex:1;overflow-y:auto;margin:0;padding:0 8px 12px;list-style:none}
+.who{width:100%;display:grid;grid-template-columns:49px minmax(0,1fr) auto;gap:0 14px;align-items:center;text-align:left;padding:10px;border-radius:12px}
+.who:hover{background:#18242b}.who[aria-current=true]{background:var(--on)}
+.pic{width:49px;height:49px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:600;color:#fff;background:hsl(var(--h) 34% 36%)}
+.who b,.who span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who b{font-weight:500;font-size:16.5px}.who span{color:var(--soft);font-size:14px}
+.tick{width:20px;color:var(--soft)}.tick.two{color:var(--blue)}
+.off b{text-decoration:line-through;color:var(--soft)}
+.soon{padding:18px 12px 6px;color:var(--mint);font-size:14px;font-weight:600}
+.later{opacity:.75;cursor:default}.later:hover{background:none}
+.more{width:100%;height:44px;color:var(--mint);font-weight:600}
+.prog{flex:none;padding:12px 18px 14px;border-top:1px solid var(--line);font-size:13.5px;color:var(--soft)}
+.prog i{display:block;height:5px;border-radius:3px;margin-top:8px;background:linear-gradient(90deg,var(--green) var(--w),var(--on) var(--w))}
+.chat{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+.chat .head{background:var(--bar);padding-left:16px;gap:14px}
+.chat .head .pic{width:42px;height:42px;font-size:17px}
+.name{flex:1}.name b,.name span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.name b{font-weight:500;font-size:16.5px}.name span{font-size:13.5px;color:var(--soft)}
+.seg{display:inline-flex;background:var(--panel);border-radius:20px;padding:3px;flex:none}
+.seg button{height:34px;padding:0 14px;border-radius:17px;font-size:14px;color:#c0ccd3}
+.seg [aria-pressed=true]{background:var(--on);color:var(--ink);box-shadow:0 1px 2px #0006}
+.wall{flex:1;overflow-y:auto;padding:22px clamp(16px,7%,90px);display:flex;flex-direction:column;gap:14px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='200' fill='none' stroke='%23ffffff' stroke-opacity='.045' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 44l20-17 20 17v23H18zM32 67V53h12v14M112 30a10 10 0 1 0 .1 0M121 44l22 18m-7-6l-6 7M180 34c-6-9-20-4-17 7 2 8 17 17 17 17s15-9 17-17c3-11-11-16-17-7M24 122h42v28H24zl21 16 21-16M118 116l5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1zM172 128h34v22h-18l-9 9v-9h-7zM74 186h26M170 188h12M88 84h.1M206 84h.1M12 180h.1M150 90h.1'/%3E%3C/svg%3E")}
+.pill{align-self:center;background:#182229;color:#c0ccd3;border-radius:8px;padding:6px 13px;font-size:13px;box-shadow:0 1px 1px #0005;text-align:center}
+.pill.tip{background:#1c2a26;color:#d9cf9c;max-width:520px;border-radius:10px;padding:8px 14px}
+.bub{align-self:flex-end;position:relative;max-width:min(560px,88%);background:var(--bub);border-radius:10px 0 10px 10px;padding:9px 12px 8px;box-shadow:0 1px 1px #0005;margin-right:9px}
+.bub::after{content:"";position:absolute;top:0;right:-9px;border-left:9px solid var(--bub);border-bottom:11px solid transparent}
+.bub p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px;line-height:1.5}
+.bub footer{display:flex;justify-content:flex-end;align-items:center;gap:6px;font-size:13px;color:#b5d8cf;margin-top:4px}
+.bub .tick{width:18px;height:18px;color:#a5cdc3}.bub .tick.two{color:var(--blue)}
+.edit{align-self:flex-end;margin-right:9px;display:flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:18px;background:#182229;color:#d3dde2;font-size:14px}
+.edit:hover{background:var(--on)}.edit svg{width:17px;height:17px}
+.foot{flex:none;background:var(--bar);min-height:72px;padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pick{display:flex;align-items:center;gap:10px;height:46px;padding:0 14px 0 16px;border-radius:23px;background:var(--on);flex:0 1 auto}
+.pick:hover,.pick[aria-expanded=true]{background:#33454f}.pick span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pick svg{width:18px;height:18px}
+.grow{flex:1 1 60px;color:var(--soft);font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:46px;padding:0 20px;border-radius:23px;font-weight:600;text-decoration:none;color:var(--ink);white-space:nowrap;transition:background .15s}
+.btn:hover{background:var(--on)}
+.go{background:var(--green);color:#06231c}.go:hover{background:#06c39a}.go:disabled{opacity:.45;cursor:default}
+.none{flex:1;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:30px;color:var(--soft)}
+.none svg{width:84px;height:84px;stroke-width:1;color:var(--green)}.none h2{font-size:26px;font-weight:400;color:var(--ink)}.none p{max-width:400px}
+.menu{position:fixed;z-index:5;background:#233138;border-radius:14px;padding:8px;box-shadow:0 8px 28px #000a;min-width:210px;max-height:min(70vh,520px);overflow-y:auto;animation:pop .12s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.96)}}
+.menu button{width:100%;display:flex;align-items:center;gap:13px;height:42px;padding:0 14px 0 12px;border-radius:9px;text-align:left;font-size:15px;white-space:nowrap}
+.menu button:hover,.menu button:focus{background:#33454f;outline:0}.menu svg{width:19px;height:19px;color:#b6c4cb}
+.menu .bad,.menu .bad svg{color:var(--red)}.menu hr{border:0;border-top:1px solid #34454e;margin:7px 6px}
+dialog{border:0;padding:0;color:inherit;background:var(--panel);border-radius:18px;width:min(560px,calc(100vw - 32px));max-height:min(760px,calc(100% - 32px));box-shadow:0 18px 60px #000c;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column;animation:pop .14s ease-out}dialog::backdrop{background:#0b141acc}
+.dh{display:flex;align-items:center;padding:14px 12px 8px 24px;flex:none}.dh h2{font-size:20px;font-weight:600;flex:1}
+.db{padding:8px 24px 20px;overflow-y:auto;display:grid;gap:16px}
+.df{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--line);flex:none;flex-wrap:wrap}
+.note{color:var(--soft);font-size:14px}.err{color:var(--red);font-size:14px}.err:empty{display:none}
+label.f{display:grid;gap:6px;font-size:14px;color:#c0ccd3}
+.f input,.f textarea{width:100%;height:46px;border:1px solid transparent;border-radius:11px;background:var(--bar);padding:0 14px;font-size:16px;color:var(--ink)}
+.f textarea{height:auto;padding:11px 14px;resize:vertical;line-height:1.5}
+.f input:focus,.f textarea:focus{outline:0;border-color:var(--green)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+.drop{position:relative;border:1.5px dashed #3c525e;border-radius:16px;padding:26px 20px;text-align:center;display:grid;justify-items:center;gap:7px;transition:.15s}
+.drop:hover,.drop:focus-within{border-color:var(--green);background:#13221f}.drop svg{width:38px;height:38px;color:var(--green)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+#found{list-style:none;margin:0;padding:0;max-height:300px;overflow-y:auto}
+#found label{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:14px;align-items:center;padding:9px 8px;border-radius:9px;cursor:pointer}
+#found label:hover{background:var(--bar)}#found span{color:var(--soft);font-size:14px}#found b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+input[type=checkbox]{appearance:none;width:21px;height:21px;border:2px solid #7d919c;border-radius:6px;margin:0;display:grid;place-content:center;cursor:pointer}
+input[type=checkbox]:checked{background:var(--green);border-color:var(--green)}
+input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid #06231c;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.f .write{background:var(--bub);border-radius:12px 0 12px 12px;font-size:16px}
+#toast{position:fixed;z-index:4;left:50%;translate:-50% 0;bottom:96px;background:#e9edef;color:#111b21;border-radius:12px;padding:11px 18px;display:flex;gap:16px;box-shadow:0 6px 24px #0009;max-width:calc(100vw - 32px)}
+button.link{color:var(--mint);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:30px}
+#toast button{color:#00614d;font-weight:700}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px}
+.btn.set{border:1px solid #51646f;color:var(--ink)}.btn.set:hover{background:var(--on)}.foot .btn:disabled{background:var(--on);color:#8b9ba4;cursor:not-allowed;opacity:1}
+.bub.has{max-width:300px}.bub img{display:block;width:100%;border-radius:7px;margin-bottom:8px}.wall:not(.mini) .bub img{height:min(270px,34vh);object-fit:contain;background:#0003}.tools{align-self:flex-end;display:flex;gap:8px;margin-right:9px}.tools .edit{margin-right:0}
+#s-pics{list-style:none;margin:0;padding:0;display:grid;gap:10px;color:var(--ink);font-size:15px}#s-pics li{display:flex;align-items:center;gap:12px}#s-pics b{flex:1;font-weight:500}#s-pics img,.nopic{width:44px;height:55px;border-radius:7px;object-fit:cover;flex:none}.nopic{display:grid;place-content:center;background:var(--bar);color:var(--soft)}.nopic svg{width:20px;height:20px}
+.mini-btn{position:relative;overflow:hidden;border:1px solid #51646f;border-radius:18px;padding:7px 15px;font-weight:600;font-size:14px;cursor:pointer}.mini-btn:hover,.mini-btn:focus-within{background:var(--on)}.mini-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;height:100%}
+.gap{color:#a9d3c6}
+.everyone{margin:0 14px 14px;flex:none}
+#dblast{width:min(560px,calc(100vw - 32px))}#dblast.wide{width:min(940px,calc(100vw - 32px))}#blf{align-items:center}
+.from{display:flex;align-items:center;gap:10px;background:var(--deep);color:#c9f0e4;border-radius:11px;padding:10px 14px}.from span{flex:1}.from svg{color:var(--mint);width:19px}
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px}.col{display:grid;gap:16px;align-content:start}
+div.f{display:grid;gap:7px;font-size:14px;color:#c0ccd3}div.f .pick{font-size:15px;color:var(--ink);width:100%}.pick>span{flex:1;text-align:left}.down{transform:rotate(180deg)}
+.pick.file{position:relative;cursor:pointer}.pick.file input{position:absolute;inset:0;opacity:0;cursor:pointer;height:100%;padding:0}.pick.file:focus-within{outline:2px solid var(--mint)}
+.var{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center}.var code{color:var(--mint);font-size:15px}.var input{grid-column:2}
+.ticks{list-style:none;margin:0;padding:0;max-height:230px;overflow-y:auto;color:var(--ink);font-size:15px}
+.ticks label,.ticks .r{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:13px;align-items:center;padding:8px;border-radius:9px;cursor:pointer}.ticks .r{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) 20px;cursor:default}.ticks .r span{text-align:right}
+.ticks input{width:20px;height:20px;min-height:0;padding:0;margin:0}.ticks label:hover{background:var(--bar)}.ticks b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ticks span{color:var(--soft);font-size:14px}.ticks .bad{color:var(--red)}
+.mini{border-radius:14px;padding:18px 22px 18px 14px;background-color:var(--bg);max-height:460px}.mini .bub{max-width:100%}.mini img{display:block;width:100%;border-radius:7px;margin-bottom:8px}.mini small{color:#b5d8cf;display:block;margin-top:6px;font-size:13px}
+.agree{display:flex;align-items:center;gap:11px;flex:1 1 230px;cursor:pointer;font-size:14.5px}.agree input{flex:none}
+.big{font-size:19px;color:#c0ccd3}.big b{font-size:44px;font-weight:600;color:var(--mint);line-height:1}.line{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--green) var(--w),var(--on) var(--w))}
+@media(max-width:720px){.split{grid-template-columns:minmax(0,1fr)}}
+::-webkit-scrollbar{width:7px;height:7px}::-webkit-scrollbar-thumb{background:#37474f;border-radius:4px}
+.back{display:none}
+@media(max-width:900px){.foot .grow{flex-basis:100%;order:-1}.foot .grow:empty{display:none}.foot .btn{flex:1 1 auto;min-width:max-content;padding:0 14px}.head h1{font-size:18px}.head{gap:3px}.chips{gap:6px}.chip{padding:0 11px}}
+@media(max-width:640px){#app{grid-template-columns:minmax(0,1fr)}#app[data-pane=list] .chat,#app[data-pane=chat] .side{display:none}.back{display:grid}.chat .head{padding-left:4px;gap:8px}.chat .seg button{padding:0 9px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#s-err:empty{display:none}
+#list li:has(.box){display:flex;align-items:center}#list .who{flex:1;padding-left:4px}
+.box{width:44px;height:52px;display:grid;place-items:center;flex:none;cursor:pointer}.box input:disabled{opacity:.3;cursor:not-allowed}
+#picks{display:flex;align-items:center;gap:16px;padding:0 20px 8px;font-size:14px;color:var(--soft)}#picks span{flex:1}#picks[hidden]{display:none}
+.everyone:disabled{background:var(--on);color:#a9b7bf;opacity:1;cursor:not-allowed}</style>
+</head>
+<body>
+<div id="app" data-pane="list">
+<aside class="side" aria-label="Clients">
+<div class="head"><h1>Holiday messages</h1><button class="icon add" data-act="add" title="Add clients" aria-label="Add clients"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="icon" data-act="settings" id="cog" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="icon" data-act="menu" title="Menu" aria-label="Menu" aria-haspopup="menu"><svg viewBox="0 0 24 24"><path d="M12 5.5h.01M12 12h.01M12 18.5h.01" stroke-width="3.2"/></svg></button></div>
+<div class="find"><svg viewBox="0 0 24 24"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20"/></svg><input id="q" type="search" placeholder="Search clients" aria-label="Search clients"></div>
+<div class="chips" id="tabs" role="group" aria-label="Show"></div>
+<div id="picks" hidden></div>
+<ul id="list"></ul>
+<div class="prog" id="prog"></div>
+<button class="btn go everyone" data-act="blast" id="everyone" hidden></button>
+</aside>
+<main class="chat" id="chat" aria-label="Message"></main>
+</div>
+
+<dialog id="dadd" aria-labelledby="t1"><div class="dh"><h2 id="t1">Add clients</h2><button class="icon" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="db"><div class="seg" id="how" role="group" aria-label="How to add" style="justify-self:start"><button data-how="file">Contacts file</button><button data-how="one">One person</button><button data-how="paste">Paste a list</button></div>
+<div id="h-file" class="db" style="padding:0;overflow:visible"><div class="drop" id="drop"><svg viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg><b>Choose your contacts file</b><span class="note">In Google Contacts, click Export and pick vCard</span><input id="vcf" type="file" accept=".vcf,text/vcard,text/x-vcard" aria-label="Contacts file"></div>
+<div id="pickbox" hidden><div class="find" style="margin:0 0 10px"><svg viewBox="0 0 24 24"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20"/></svg><input id="pq" type="search" placeholder="Search contacts" aria-label="Search contacts"></div><div class="chips" style="padding:0 0 8px"><button class="chip" id="pall" data-act="pall"></button><button class="chip" id="pcli" data-act="pcli">Names starting with C</button></div><ul id="found"></ul></div></div>
+<form id="h-one" class="db" style="padding:0" hidden><label class="f">Name<input id="n" autocomplete="off"></label><label class="f">Mobile number<input id="t" type="tel" autocomplete="off" placeholder="9xx xxx xxx"></label></form>
+<div id="h-paste" hidden><label class="f">One person per line: name and number<textarea id="bulk" rows="7" placeholder="Ana Silva, 9xx xxx xxx"></textarea></label></div>
+<div class="row"><span>Write to them as</span><div class="seg" id="addtone" role="group" aria-label="Tone for the people you add"><button type="button" data-f="v" aria-pressed="true">Formal</button><button type="button" data-f="t" aria-pressed="false">Informal</button></div></div>
+<p class="note" id="addmsg" role="status"></p><p class="note">Add only people who know you and are happy to hear from you. The list is saved only in this browser.</p></div>
+<div class="df"><button class="btn" data-act="close">Done</button><button class="btn go" id="addgo" data-act="addgo">Add</button></div></dialog>
+
+<dialog id="dtext" aria-labelledby="t2"><div class="dh"><h2 id="t2"></h2><button class="icon" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="db"><div class="seg" id="tone" role="group" aria-label="Version" style="justify-self:start"><button data-tone="v">Formal</button><button data-tone="t">Informal</button></div>
+<div class="two" id="extra"></div>
+<label class="f">Message<textarea id="txt" class="write" rows="10" lang="pt-PT"></textarea></label>
+<p class="note">{name} becomes the client's first name and {signature} your signature. Changes apply to everyone who gets this message.</p></div>
+<div class="df"><button class="btn" data-act="reset">Back to original</button><button class="btn go" data-act="close">Done</button></div></dialog>
+
+<dialog id="dask" aria-labelledby="t4" style="width:min(440px,calc(100vw - 32px))"><form id="fask" style="display:contents"><div class="dh"><h2 id="t4"></h2></div><div class="db"><label class="f"><span id="askl"></span><input id="askv" maxlength="80" autocomplete="off"></label></div><div class="df"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn go">Save</button></div></form></dialog>
+<dialog id="dset" aria-labelledby="t6" style="width:min(480px,calc(100vw - 32px))"><form id="fset" style="display:contents"><div class="dh"><h2 id="t6">Settings</h2><button type="button" class="icon" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="db"><label class="f">Your signature<input id="s-sig" maxlength="80" autocomplete="off" lang="pt-PT" placeholder="Nome Apelido"></label><p class="note" style="margin-top:-8px">Goes at the end of every message.</p>
+<div class="f"><span>Pictures sent with the message</span><ul id="s-pics"></ul></div>
+<div class="f" id="s-meta"></div>
+<div class="row" id="s-viarow"><span>Open clients in</span><div class="seg" id="s-via" role="group" aria-label="Open clients in"><button type="button" data-n="app">WhatsApp app</button><button type="button" data-n="web">WhatsApp Web</button></div></div></div>
+<div class="df"><button class="btn go">Done</button></div></form></dialog>
+<dialog id="dblast" aria-labelledby="t5"><form id="fblast" novalidate style="display:contents"><div class="dh"><h2 id="t5"></h2></div><div class="db" id="bl"></div><div class="df" id="blf"></div></form></dialog>
+<div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo" data-act="undo">Undo</button></div>
+<script>
+{
+const PIC0={};
+const $=i=>document.getElementById(i),KEY='mensagens-clientes-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const plain=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const fim='\n\nOs meus melhores cumprimentos,\n{signature}',fimT='\n\nUm abraço,\n{signature}';
+const BASE=[
+['natal','Christmas','Olá, {name}! Votos de um Feliz Natal, com muita saúde e em boa companhia.'+fim,'Olá, {name}! Era só para te desejar um Feliz Natal, junto dos teus.'+fimT],
+['ano','New Year','Olá, {name}! Feliz Ano Novo!\n\nQue {year} seja recheado de felicidade e saúde ❤️'+fim,'Olá, {name}! Feliz Ano Novo!\n\nQue {year} seja recheado de felicidade e saúde para ti e para os teus ❤️'+fimT]];
+const OLD={nome:'name',assinatura:'signature',ano:'year',evento:'event',data:'date',hora:'time',local:'place'};
+const BLANK={occ:'natal',sig:'',texts:{},extra:{},own:[],people:[],sent:{},last:{},};
+let S,sel=null,max=200,picks=[],chosen=new Set(),how='file',cli=false,before=null,timer,asked,textOcc,tone='v',addTone='v',dateId;
+
+const occs=()=>BASE;
+const text=(t,o=S.occ)=>(S.texts[o+t]??(occs().find(x=>x[0]===o)||BASE[0])[t==='t'?3:2]).replace(/\{(\w+)\}/g,(a,k)=>Object.hasOwn(OLD,k)?'{'+OLD[k]+'}':a);
+const year=()=>{const d=new Date();return d.getFullYear()+(d.getMonth()>8?1:0)};
+const first=n=>n.trim().split(/[\s,]+/)[0];
+// Contacts are often saved with notes ("C FSBO Nome 200k T2 Rua..."), so find the person's name and ask when it is a guess.
+const NAMES=new Set('abel abilio adelaide adelia adelino adriana adriano afonso agostinho aida alberto alda alexandra alexandre alfredo alice alicia alvaro amadeu amalia amelia america ana anabela andre andrea andreia angela angelo anibal antonia antonio armando armindo artur augusto aurora barbara beatriz belmiro benedita bernardo bianca bruna bruno camila candida carina carla carlos carlota carmen carolina catarina cecilia celeste celia celina cesar clara claudia claudio conceicao constanca cristiana cristiano cristina custodio daniel daniela david debora denise deolinda diana dina dinis diogo domingos duarte dulce edgar edite eduarda eduardo elena elisa elisabete elsa emanuel emilia emilio ernesto estela ester eugenia eugenio eva fabiana fabio fatima felipe fernanda fernando filipa filipe filomena flavia flavio flor francisca francisco frederico gabriel gabriela gaspar georgina germano gil gilberto gisela goncalo graca graciete guilherme guilhermina gustavo helder helena helio henrique herminia hermano horacio hugo humberto idalina ines inacio irene isabel isaura ivan ivo ivone jaime joana joao joaquim joaquina joel jorge jose josefa julia juliana juliano julieta julio karina laura leandro leonardo leonel leonor leticia lidia liliana lina lourdes lourenco lucas lucia luciana luciano lucilia lucinda luis luisa luiz lurdes madalena mafalda manuel manuela marcelo marcia marcio marco marcos margarida maria mariana marina mario marisa marlene marta martim martinho matilde mauro melissa micaela miguel milton miriam monica nadia natalia natercia nelson nicolau noemia nuno octavio odete ofelia olga olivia orlando oscar osvaldo patricia patricio paula paulo pedro rafael rafaela raquel raul rebeca regina renata renato ricardo rita roberta roberto rodrigo rogerio romeu rosa rosalina rosana rosario ruben rui rute salvador samuel sandra sandro santiago sara sebastiao sergio silvana silverio silvestre silvia silvina simao simone sofia sonia susana tania tatiana telma telmo teresa tiago tomas valentim valeria valter vanessa vania vasco vera veronica vicente victor vitor virginia vitoria viviana xavier zelia zulmira adao agueda alan alcides alcina alcino alex alexandrina aline almerinda almiro altino amanda amandio americo anselmo antero aristides arlindo arminda arnaldo benjamim berta brigida caio camilo casimiro catia celso cidalia clarisse dalila damiao davide delfim delfina diamantino dora edmundo edna eliana elias eliseu elvira elza erica erika ermelinda estefania estevao etelvina euclides fausto faustino felicia feliciano felix firmino floriano florinda fortunato genoveva geraldo gloria gualter heitor hortensia iara igor ilda ilidio iolanda iris isaac isabela isadora iva jacinta jacinto jessica jonas jonathan josue judite justino karla katia kevin lara larissa laurinda lauro leandra leila lia liana licinio ligia lilia lino lorena luana luzia magda manel marcela marcelina marcolino mariano marilene marilia marlon mateus maura mauricio mercedes michael michele milena moises narciso natalina neusa nilton noel norberto nuria olinda olivio otilia palmira pascoal paulina paulino piedade priscila ramiro reinaldo renan rosangela rosinda rufino sabrina salome saul serafim severino soraia stephanie suzana silvino tadeu tamara tito tome ulisses valdemar valentina valerio vanda vilma viriato wagner william wilson yara yasmin zacarias ze zeca zeferino zita'.split(' '));
+const NOTE=/^(c|fsbo|frbo|sr|sra|srs|dr|dra|eng|arq|prof|dona|d|cliente|clientes|comprador|compradora|vendedor|vendedora|proprietario|proprietaria|senhorio|inquilino|inquilina|arrendamento|arrendar|aluguer|venda|vender|compra|comprar|quer|casa|casal|apartamento|moradia|terreno|loja|predio|quinta|vila|remax|re|max|novo|nova|lead|contacto|imovel|t\d.*|v\d.*)$/,PLACE=/^(rua|r|av|avenida|praca|praceta|travessa|largo|estrada|urbanizacao)$/;
+function guess(n){const W=clean(n).split(/[\s,;:()\/|+&_-]+/).map(w=>w.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu,'')).filter(Boolean),k=w=>plain(w),cut=W.findIndex((w,i)=>i&&PLACE.test(k(w))),L=cut<0?W:W.slice(0,cut),
+ word=w=>/^[\p{L}'’]{2,}$/u.test(w)&&!NOTE.test(k(w)),noted=/[\d,€]/.test(n)||W.some(w=>NOTE.test(k(w))||PLACE.test(k(w))),known=L.find(w=>NAMES.has(k(w)));
+ const f=L.length&&word(L[0])&&(!noted||NAMES.has(k(L[0])))?L[0]:known||L.find(word)||W[0]||n;
+ return{n:f===f.toUpperCase()||f===f.toLowerCase()?f[0].toUpperCase()+f.slice(1).toLowerCase():f,sure:NAMES.has(k(f))||(!noted&&word(f))}}
+const hi=p=>p.g||guess(p.n).n,unsure=p=>!p.g&&!guess(p.n).sure;
+const fill=(p,o=S.occ,more)=>{const x={...S.extra[o],...more},v={name:hi(p),signature:S.sig.trim(),year:year(),...x};let miss=[];
+ const m=text(p.f,o).replace(/\{([^{}]*)\}/g,(a,k)=>{const r=Object.hasOwn(v,k)?String(v[k]).trim():'';if(!r)miss.push(k);return r||a});
+ return{m,miss:[...new Set(miss)]}};
+function phone(v){let t=String(v||'').replace(/[^\d+]/g,'');if(t.startsWith('00'))t='+'+t.slice(2);
+ if(/^9\d{8}$/.test(t))return'+351'+t;if(/^3519\d{8}$/.test(t))return'+'+t;
+ if(t.startsWith('+351'))return/^\+3519\d{8}$/.test(t)?t:null;return/^\+[1-9]\d{7,14}$/.test(t)?t:null}
+// Dates are kept as local yyyy-mm-dd text.
+// Pictures: one per occasion, two built in. A chosen one is kept in this browser, apart from the list.
+const PK=KEY+'-pic-',pics={};let picFail=false,picAt=0;
+const stored=o=>{try{return localStorage.getItem(PK+o)}catch(e){return null}};
+const builtin=o=>o==='ano'&&year()!==2027?'':PIC0[o]||'';
+const load1=src=>new Promise((ok,no)=>{const m=new Image();m.onload=()=>ok(m);m.onerror=no;m.src=src});
+const paint=(m,max)=>{const k=Math.min(1,max/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(m.naturalWidth*k);c.height=Math.round(m.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height);return c};
+function picOf(o){if(!pics[o]){const v=stored(o),x=pics[o]={src:v==='none'?'':v||builtin(o)};if(x.src){x.png=load1(x.src).then(m=>new Promise((ok,no)=>paint(m,1600).toBlob(b=>b?ok(b):no(0),'image/png')));x.png.catch(()=>{})}}return pics[o]}
+async function copyPic(o,tell){const x=picOf(o);if(!x.src)return;picAt=Date.now();
+ try{await navigator.clipboard.write([new ClipboardItem({'image/png':x.png})]);picFail=false;if(tell){draw();toast('Picture copied. Press Ctrl+V in the chat.')}}
+ catch(e){picFail=true;toast('Could not copy the picture. Right-click it and choose Copy image.');if(tell)draw()}}
+function setPic(o,v){try{v===null?localStorage.removeItem(PK+o):localStorage.setItem(PK+o,v)}catch(e){toast('There is no room to save this picture in the browser.');return}delete pics[o];draw();drawSet()}
+const two=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate());
+const real=(y,m,d)=>{const x=new Date(y,m-1,d);return x.getFullYear()===y&&x.getMonth()===m-1&&x.getDate()===d};
+const plus=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1,d+n))};
+const now=()=>iso(new Date());
+const pt=s=>s.split('-').reverse().join('/');
+function day(v){const m=String(v).trim().match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);return m&&real(+m[3],+m[2],+m[1])?m[3]+'-'+two(m[2])+'-'+two(m[1]):null}
+const facts=p=>S.last[p.id]?['last message '+pt(S.last[p.id][0])]:[];
+const PHONE=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
+// The desktop app keeps one window; WhatsApp Web always opens a new tab, so it is only the backup.
+const LOCAL=true;
+const inApp=()=>LOCAL&&!PHONE&&S.via!=='web';
+const wa=(p,m)=>(PHONE?'https://wa.me/'+p.p.slice(1)+'?text=':(inApp()?'whatsapp://send/':'https://web.whatsapp.com/send/')+'?type=phone_number&phone='+p.p.slice(1)+'&text=')+encodeURIComponent(m);
+const clean=n=>String(n).trim().replace(/^C\s+(?=\S)/,'');
+const I={dots:'<path d="M12 5.5h.01M12 12h.01M12 18.5h.01" stroke-width="3.2"/>',pen:'<path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/>',cal:'<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>',ban:'<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.7 5.7l12.6 12.6"/>',bin:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',two:'<path d="M2 12.5L6.5 17 15 7.5M11 16l1 1 9.5-9.5"/>',up:'<path d="M6 15l6-6 6 6"/>',send:'<path d="M4 12L20 4l-5 16-3.5-6.5z"/>',plus:'<path d="M12 5v14M5 12h14"/>',copy:'<path d="M9 9h11v11H9zM5 15H4V4h11v1"/>',redo:'<path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5"/>',back:'<path d="M15 5l-7 7 7 7"/>',chat:'<path d="M4 5h16v11H10l-5 4v-4H4zM8.5 9.5h7M8.5 12.5h4"/>',sig:'<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c1-4 4-5.5 7.5-5.5s6.500 1.500 7.500 5.500"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',pic:'<path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01"/>'};
+const ic=(k,c='')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+const pic=n=>{const c=clean(n);let h=0;for(const x of c)h=(h*31+x.codePointAt(0))%360;return`<i class="pic" style="--h:${h};font-style:normal" aria-hidden="true">${esc([...first(c)][0]?.toUpperCase()||'?')}</i>`};
+const tick=s=>s===2?ic('two','tick two'):s===1?ic('ok','tick'):'';
+const label=o=>(occs().find(x=>x[0]===o)||BASE[0])[1];
+const open=u=>`href="${esc(u)}" ${inApp()?'':'target="_blank" rel="noopener"'} data-act="open"`;
+const via=v=>{S.via=v;save();draw();toast(v==='web'?'Clients now open in WhatsApp Web, one tab each.':'Clients now open in the WhatsApp app.')};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('This browser cannot save the list. Copy it from the menu before you close the page.')}};
+function toast(t,undo){$('tmsg').textContent=t;$('undo').hidden=!undo;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,undo?8000:4500);const d=document.querySelector('dialog[open]');(d||document.body).append($('toast'))}
+const change=(t,fn)=>{before=JSON.stringify(S);fn();save();draw();toast(t,true)};
+function addOne(n,t){n=clean(n);const p=phone(t);if(!n)return'the name is missing';if(!p)return'the number is not a valid mobile';
+ if(S.people.some(x=>x.p===p))return'already on the list';S.people.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6).padEnd(4,'0'),n,p,f:addTone});return''}
+
+// One entry per message: a client for the chosen occasion.
+function items(){const q=plain($('q').value),hit=p=>!q||plain(p.n+' '+p.p).includes(q);
+ const s=S.sent[S.occ]||{};return S.people.filter(hit).map(p=>({p,id:p.id,o:S.occ,s:s[p.id]||0})).filter(i=>S.tab==='todo'?!i.p.x&&i.s!==2:S.tab==='sent'?i.s===2:true).sort((a,b)=>a.p.n.localeCompare(b.p.n,'pt'))}
+const todo=i=>!i.p.x&&i.s<2;
+const pickOne=L=>L.find(i=>i.id===sel)||L.find(todo)||L[0];
+function touched(id,v,was){const l=S.last[id],T=now();if(v===2){if(l?.[0]!==T)S.last[id]=[T,l?.[0]||'']}else if(was===2&&l?.[0]===T){if(l[1])S.last[id]=[l[1],''];else delete S.last[id]}}
+function mark(i,v){touched(i.p.id,v,i.s);{const s=S.sent[S.occ]??={};if(v)s[i.p.id]=v;else delete s[i.p.id]}save()}
+function after(i){const L=items(),k=L.findIndex(x=>x.id===i.id),N=[...L.slice(k+1),...L.slice(0,k)].find(todo);return N?.id}
+
+// Who gets the message: ticked in the list, nobody at the start.
+const P=new Set(),ticked=()=>people().filter(p=>P.has(p.id)),many=n=>`Send to ${n} ${n===1?'person':'people'}`;
+function drawPicks(L=items()){const n=ticked().length,free=L.filter(i=>!i.p.x),left=free.filter(i=>!P.has(i.p.id)).length;
+ $('picks').hidden=!S.people.length;$('picks').innerHTML=`<span role="status">${n?n+' ticked':'Tick who gets the message'}</span>${left?`<button class="link" data-act="pall">Select all ${free.length}</button>`:''}${n?'<button class="link" data-act="pnone">Clear</button>':''}`;
+ $('everyone').hidden=!S.people.length;$('everyone').disabled=!n;$('everyone').innerHTML=n?ic('send')+many(n):'Nobody ticked yet'}
+
+function side(){const L=items(),it=pickOne(L);sel=it?.id;
+ $('tabs').innerHTML=[['all','All'],['todo','Not sent'],['sent','Sent']].map(([k,l])=>`<button class="chip" data-act="tab" data-v="${k}" aria-pressed="${S.tab===k}">${l}</button>`).join('');
+ max=Math.max(max,L.indexOf(it)+20);
+ let h=L.slice(0,max).map(i=>`<li class="${i.p.x?'off':''}"><label class="box"><input type="checkbox" data-pick="${esc(i.p.id)}" aria-label="Send to ${esc(i.p.n)}" ${i.p.x?'disabled':P.has(i.p.id)?'checked':''}></label><button class="who" data-act="sel" data-id="${esc(i.id)}" aria-current="${i===it}">${pic(i.p.n)}<div><b>${esc(i.p.n)}</b><span>${esc(i.p.x?'Do not contact':fill(i.p,i.o).m.split('\n')[0])}</span></div>${tick(i.s)}</button></li>`).join('');
+ if(L.length>max)h+=`<li><button class="more" data-act="more">Show ${Math.min(200,L.length-max)} more</button></li>`;
+ if(!L.length)h+=`<li class="none" style="padding:40px 20px">${S.people.length?(S.tab==='todo'?'Everyone has been sent this message':'No clients found'):'Your clients will appear here'}</li>`;
+
+ $('list').innerHTML=h;drawPicks(L);
+ const ok=S.people.filter(p=>!p.x),n=ok.filter(p=>S.sent[S.occ]?.[p.id]===2).length;$('prog').hidden=!ok.length;
+ $('prog').innerHTML=`${esc(label(S.occ))}: ${n} of ${ok.length} sent<i style="--w:${ok.length?n/ok.length*100:0}%"></i>`}
+
+const tip=o=>{const W=inApp()?'The WhatsApp app opens':'WhatsApp opens',back=PHONE||inApp()?'':' Then close that tab with Ctrl+W to come back here.';
+ if(!picOf(o).src)return W+' with this message written. Press send there.'+back;if(PHONE)return W+' with the text written. Attach the picture there.';
+ return picFail?'Right-click the picture and choose Copy image. Then open WhatsApp, press Ctrl+V and send.'+back:W+' with the text written and the picture copied. Press Ctrl+V there, check that the text is still there, and press send in WhatsApp.'+back};
+function chat(){const i=items().find(x=>x.id===sel);
+ if(!i){const no=!S.people.length;$('chat').innerHTML=`<div class="none">${ic('chat')}<h2>${no?'Add your first clients':'Nobody to show here'}</h2><p>${no?'Import them from your contacts, then send each one a message with their name in it.':'Choose another filter or clear the search.'}</p><button class="btn go" data-act="${no?'add':'tab'}" data-v="all">${no?'Add clients':'See all clients'}</button></div>`;return}
+ const{p,o,s}=i,{m,miss}=fill(p,o),u=wa(p,m),F=facts(p),btn=(a,l,c='',k)=>`<button class="btn ${c}" data-act="${a}">${k?ic(k):''}${l}</button>`;
+ let say='',b;const wait=`<button class="btn go" disabled>${ic('send')}Open WhatsApp</button>`;
+ if(p.x){say='Marked as do not contact.';b=btn('block','Allow contact')}
+ else if(miss.includes('signature')){say='Your signature is missing.';b=btn('settings','Open settings','set')+wait}
+ else if(miss.length){say='Still missing: '+esc(miss.join(', '))+'.';b=btn('text','Fill in','set')+wait}
+ else if(s===0&&unsure(p)&&/\{(name|nome)\}/.test(text(p.f,o))){say=`Is “${esc(hi(p))}” the right first name?`;b=btn('nameok','Yes','set')+btn('rename','Change','set')+wait}
+ else if(s===0)b=btn('skip','Skip')+`<a class="btn go" ${open(u)}>${ic('send')}Open WhatsApp</a>`;
+ else if(s===1){say='Did you press send inside WhatsApp?'+(inApp()?' <button class="link" data-act="useweb">Nothing opened?</button>':'');b=`<a class="btn" ${open(u)}>No, open again</a>`+btn('sent','Yes, next person','go','ok')}
+ else{say=s===2?'Marked as sent.':'Skipped.';b=btn('unsent',s===2?'Mark as not sent':'Bring back')+(s===2?`<a class="btn" ${open(u)}>Open again</a>`:'')}
+ $('chat').innerHTML=`<div class="head"><button class="icon back" data-act="back" aria-label="Back to clients">${ic('back')}</button>${pic(p.n)}<div class="name"><b>${esc(p.n)}</b><span>${esc([p.p,...F].join(', '))}</span></div><div class="seg" role="group" aria-label="Tone for this client"><button data-act="tone" data-v="v" aria-pressed="${p.f!=='t'}">Formal</button><button data-act="tone" data-v="t" aria-pressed="${p.f==='t'}">Informal</button></div><button class="icon" data-act="person" aria-label="Client options" aria-haspopup="menu">${ic('dots')}</button></div>
+<div class="wall"><p class="pill">${esc(label(o))}</p><p class="pill tip">${tip(o)}</p><div class="bub ${picOf(o).src?'has':''}">${picOf(o).src?`<img src="${esc(picOf(o).src)}" alt="Picture for ${esc(label(o))}">`:''}<p lang="pt-PT">${esc(m).replace('{signature}','<i class="gap">Your signature</i>')}</p>${s===1||s===2?`<footer>${s===2?'Marked as sent':'Not sent yet'}${tick(s)}</footer>`:''}</div><div class="tools">${picOf(o).src&&!PHONE?`<button class="edit" data-act="copypic">${ic('copy')}Copy picture</button>`:''}<button class="edit" data-act="text">${ic('pen')}Edit message</button></div></div>
+<div class="foot">${i.due?'':`<button class="pick" data-act="occ" aria-haspopup="menu" aria-label="Occasion: ${esc(label(o))}"><span>${esc(label(o))}</span>${ic('up')}</button>`}<span class="grow">${say}</span>${b}</div>`}
+// Coming back from WhatsApp only redraws on a new day: a redraw in the middle of a click would lose the click.
+let drawn='';
+function draw(){drawn=now();side();chat()}
+
+// Menus
+let menuEl=null,menuBtn=null;
+function shut(f){if(!menuEl)return;menuEl.remove();menuEl=null;menuBtn?.setAttribute('aria-expanded',false);if(f&&menuBtn?.isConnected)menuBtn.focus()}
+function menu(btn,L){if(menuBtn===btn&&menuEl){shut(true);return}shut();$('toast').hidden=true;menuBtn=btn;btn.setAttribute('aria-expanded',true);
+ menuEl=document.createElement('div');menuEl.className='menu';menuEl.setAttribute('role','menu');
+ menuEl.innerHTML=L.map((x,i)=>x?`<button role="menuitem" class="${x[3]||''}" data-i="${i}">${x[0]?ic(x[0]):'<svg></svg>'}${esc(x[1])}</button>`:'<hr>').join('');
+ (btn.closest('dialog')||document.body).append(menuEl);const r=btn.getBoundingClientRect(),m=menuEl.getBoundingClientRect(),H=innerHeight,W=innerWidth;
+ menuEl.style.left=Math.max(8,Math.min(r.left+m.width>W-8?r.right-m.width:r.left,W-m.width-8))+'px';
+ menuEl.style.top=(r.bottom+m.height+8>H?Math.max(8,r.top-m.height-8):r.bottom+6)+'px';
+ menuEl.onclick=e=>{const b=e.target.closest('[data-i]');if(b){shut();L[b.dataset.i][2]()}};
+ menuEl.onkeydown=e=>{const B=[...menuEl.querySelectorAll('button')],k=B.indexOf(document.activeElement);if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();B[(k+(e.key==='ArrowDown'?1:-1)+B.length)%B.length].focus()}if(e.key==='Escape'||e.key==='Tab'){e.preventDefault();shut(true)}};
+ menuEl.querySelector('button').focus({preventScroll:true})}
+function ask(t,l,v,fn,ph=''){$('t4').textContent=t;$('askl').textContent=l;$('askv').value=v;$('askv').placeholder=ph;asked=fn;$('dask').showModal();$('askv').select()}
+function drawSet(){$('s-pics').innerHTML=[...new Set(['natal','ano'])].map(o=>{const x=picOf(o),v=stored(o),orig=v&&builtin(o);return`<li>${x.src?`<img src="${esc(x.src)}" alt="">`:`<i class="nopic">${ic('pic')}</i>`}<b>${esc(label(o))}</b>${orig?`<button type="button" class="link" data-p="${esc(o)}">Use original</button>`:''}${x.src?`<button type="button" class="link" data-p="${esc(o)}" data-v="none">Remove</button>`:''}<label class="mini-btn">${x.src?'Change':'Choose'}<input type="file" accept="image/*" data-o="${esc(o)}" aria-label="Picture for ${esc(label(o))}"></label></li>`}).join('');
+ for(const b of $('s-via').children)b.setAttribute('aria-pressed',b.dataset.n===(inApp()?'app':'web'));$('s-viarow').hidden=PHONE||!LOCAL}
+const settings=()=>{$('s-sig').value=S.sig;drawSet();drawMeta();$('dset').showModal();if(!S.sig.trim())$('s-sig').focus()};
+
+// Editing a text
+function openText(){const i=items().find(x=>x.id===sel);textOcc=i?i.o:S.occ;tone=i?i.p.f:'v';drawText();$('dtext').showModal()}
+const wants=()=>[...new Set((text('v',textOcc)+text('t',textOcc)).match(/\{(event|date|time|place|link)\}/g)||[])].map(v=>v.slice(1,-1));
+function drawText(){$('t2').textContent=label(textOcc);for(const b of $('tone').children)b.setAttribute('aria-pressed',b.dataset.tone===tone);$('txt').value=text(tone,textOcc);drawExtra()}
+function drawExtra(){const L={event:'Event',date:'Date',time:'Time',place:'Place',link:'Link'},P={event:'a Feira de Oportunidades',link:'https://',date:'15/01',time:'15:30',place:'Rua e número'},x=S.extra[textOcc]||{},W=wants();
+ $('extra').hidden=!W.length;$('extra').innerHTML=W.map(k=>`<label class="f">${L[k]}<input id="x-${k}" data-x="${k}" value="${esc(x[k]||'')}" placeholder="${P[k]}"></label>`).join('')}
+
+// Adding clients
+function vcards(raw){
+ raw=raw.replace(/=\r?\n/g,'').replace(/\r?\n[ \t]/g,'');
+ const dec=(h,v)=>{if(/QUOTED-PRINTABLE/i.test(h)){try{return decodeURIComponent(v.replace(/%/g,'%25').replace(/=([0-9A-F]{2})/gi,'%$1'))}catch(e){}}return v.replace(/\\([,;\\])/g,'$1')};
+ return raw.split(/BEGIN:VCARD/i).slice(1).map(c=>{let n='',p=null;for(const l of c.split(/\r?\n/)){const i=l.indexOf(':');if(i<0)continue;const h=l.slice(0,i),v=l.slice(i+1).trim();
+  if(/^(\w+\.)?FN(;|$)/i.test(h))n=dec(h,v);else if(!p&&/^(\w+\.)?TEL(;|$)/i.test(h))p=phone(v.replace(/^tel:/i,''));}return{n,p}}).filter(x=>x.n&&x.p)}
+const found=()=>{const q=plain($('pq').value),have=new Set(S.people.map(p=>p.p));return picks.map((x,i)=>[x,i]).filter(([x])=>!have.has(x.p)&&(!cli||/^C\s/.test(x.n))&&(!q||plain(x.n+x.p).includes(q)))};
+function drawPick(keep){const L=found(),all=L.length&&L.every(([,i])=>chosen.has(i));$('pickbox').hidden=!picks.length;$('drop').hidden=!!picks.length;
+ $('pcli').hidden=!picks.some(x=>/^C\s/.test(x.n));$('pcli').setAttribute('aria-pressed',cli);$('pall').textContent=all?'Clear all':`Select all ${L.length}`;$('pall').setAttribute('aria-pressed',!!all);$('pall').hidden=!L.length;
+ if(!keep)$('found').innerHTML=L.slice(0,200).map(([x,i])=>`<li><label><input type="checkbox" data-c="${i}" ${chosen.has(i)?'checked':''}><b>${esc(x.n)}</b><span>${esc(x.p)}</span></label></li>`).join('')+(L.length>200?`<li class="note" style="padding:10px">${L.length-200} more. Search by name to see them.</li>`:'');goText()}
+function goText(){const n=chosen.size;$('addgo').textContent=how==='file'?(n?`Add ${n} client${n>1?'s':''}`:'Add'):how==='one'?'Add client':'Add list';$('addgo').disabled=how==='file'&&!n}
+function drawHow(){for(const b of $('how').children){const on=b.dataset.how===how;b.setAttribute('aria-pressed',on);$('h-'+b.dataset.how).hidden=!on}goText()}
+const say=t=>$('addmsg').textContent=t;
+function addGo(){let n=S.people.length;
+ if(how==='file'){for(const i of chosen)addOne(picks[i].n,picks[i].p);n=S.people.length-n;chosen.clear();save();draw();$('dadd').close();toast(`${n} client${n===1?'':'s'} added`)}
+ else if(how==='one'){const r=addOne($('n').value,$('t').value);if(r)return say('Not added: '+r+'.');say(first(clean($('n').value))+' was added.');sel=S.people.at(-1).id;$('n').value=$('t').value='';save();draw();$('n').focus()}
+ else paste()}
+function paste(){const bad=[],odd=[];let ok=0;
+ for(const l of $('bulk').value.split('\n')){if(!l.trim())continue;const m=l.match(/\+?\d[\d\s().-]{7,}\d/),r=m?addOne(l.slice(0,m.index).replace(/[\s,;:\t-]+$/,''),m[0]):'no number found';
+  if(r){bad.push([l.trim(),r]);continue}ok++;
+  const q=S.people.at(-1),rest=l.slice(m.index+m[0].length),D='(\\d{1,2}/\\d{1,2}(?:/\\d{4})?)',get=w=>rest.match(new RegExp(w+'\\s+'+D,'i'))?.[1];
+  const G=rest.match(/first name ([^,]+)/i);if(G)q.g=G[1].trim();if(/\b(tu|informal)\b/i.test(rest))q.f='t';if(/n[aã]o contactar|do not contact/i.test(rest))q.x=true;
+  const z=get('last message');
+  if(z)day(z)?S.last[q.id]=[day(z),'']:odd.push(q.n);
+  }
+ $('bulk').value=bad.map(x=>x[0]).join('\n');save();draw();say(`${ok} added.`+(odd.length?' Check the dates of: '+[...new Set(odd)].join(', ')+'.':'')+(bad.length?' To fix: '+bad.map(x=>`${x[0]} (${x[1]})`).join('; '):''))}
+const backup=()=>S.people.map(p=>`${p.n}, ${p.p}${p.g?', first name '+p.g.replace(/,/g,' '):''}${p.f==='t'?', informal':''}${p.x?', do not contact':''}${facts(p).map(x=>', '+x).join('')}`).join('\n');
+function openAdd(h){how=h||how;setAdd('v');say('');chosen.clear();drawHow();drawPick();if(!$('dadd').open)$('dadd').showModal()}
+
+const ACT={
+ nameok:()=>{const p=who();p.g=hi(p);save();draw();$('chat').querySelector('.foot .go')?.focus()},rename:()=>greet(who()),
+ useweb:()=>{mark(items().find(x=>x.id===sel),0);via('web')},
+ add:()=>openAdd(),addgo:addGo,close:(b)=>b.closest('dialog').close(),text:openText,settings,
+ tab:b=>{S.tab=b.dataset.v;sel=null;max=200;save();draw()},
+ more:()=>{max+=200;side()},
+ sel:b=>{sel=b.dataset.id;$('app').dataset.pane='chat';draw();$('list').querySelector('[aria-current=true]')?.focus({preventScroll:true})},
+ back:()=>$('app').dataset.pane='list',
+ copypic:()=>copyPic(items().find(x=>x.id===sel).o,true),
+ open:()=>{const i=items().find(x=>x.id===sel);if(i&&!PHONE&&Date.now()-picAt>1500)copyPic(i.o);if(i&&i.s!==2)setTimeout(()=>{mark(i,1);draw()},300)},
+ sent:()=>{const i=items().find(x=>x.id===sel);if($('q').value){$('q').value='';max=200}const n=after(i);mark(i,2);sel=n??i.id;draw();if(!n)toast('That was the last one. All done.');show();$('chat').querySelector('.foot .go')?.focus()},
+ skip:()=>{const i=items().find(x=>x.id===sel);if($('q').value){$('q').value='';max=200}const n=after(i);if(n)sel=n;draw();if(!n)toast('This is the only one left.');show()},
+ unsent:()=>{mark(items().find(x=>x.id===sel),0);draw()},
+ tone:b=>{who().f=b.dataset.v;save();draw()},
+ block:()=>{const p=who();change(p.x?hi(p)+' can be contacted again.':hi(p)+' will not be contacted.',()=>{p.x=!p.x})},
+ reset:()=>{delete S.texts[textOcc+tone];save();drawText();draw()},
+ undo:()=>{if(before){S=JSON.parse(before);before=null;save();draw()}$('toast').hidden=true},
+ pcli:()=>{cli=!cli;drawPick()},pall:()=>{const L=found(),all=L.every(([,i])=>chosen.has(i));for(const[,i]of L)all?chosen.delete(i):chosen.add(i);drawPick()},
+ menu:b=>menu(b,[['plus','Add clients',()=>openAdd()],['copy','Copy list as backup',copy],null,...(S.people.length?[['chat',S.people.every(p=>p.f==='t')?'Make everyone Formal':'Make everyone Informal',()=>{const f=S.people.every(p=>p.f==='t')?'v':'t';change('Everyone is now '+(f==='t'?'Informal.':'Formal.'),()=>{for(const p of S.people)p.f=f})}]]:[]),['redo','Send this occasion again',()=>change('Everyone is marked as not sent.',()=>{delete S.sent[S.occ]})]]),
+ occ:b=>menu(b,[...occs().map(o=>[o[0]===S.occ?'ok':'',o[1],()=>{S.occ=o[0];save();draw()}])]),
+ person:b=>{const p=who(),i=items().find(x=>x.id===sel);menu(b,[['sig','First name: '+hi(p),()=>greet(p)],['pen','Edit contact name',()=>ask('Edit contact name','Name in your list',p.n,v=>{p.n=v;save();draw()})],['ban',p.x?'Allow contact':'Do not contact',ACT.block],null,['bin','Delete client',()=>{const n=after(i);change(hi(p)+' was deleted.',()=>{S.people=S.people.filter(x=>x!==p);sel=n})},'bad']])}};
+// Sending through Meta. The token lives only in this variable: it is never saved and goes only to graph.facebook.com.
+
+const B={tok:'',on:false,busy:false,back:false,name:'',num:'',lim:250,tpls:[],t:null,map:[],file:null,url:'',media:null,pick:new Set(),agree:false,run:null};
+const SAMEAS={feliz_ano_novo:'ano',feliz_natal:'natal'};
+const WHY={190:'The token expired or is wrong. Make a new one on Meta’s Step 1 page and connect again.',0:'Meta did not accept the token. Make a new one and connect again.',200:'The token does not have permission for this account.',10:'The token does not have permission for this account.',100:'Meta did not accept the request. Check the two ID numbers.',131030:'This phone is not on the test number’s list. Add it on Meta’s Step 1 page.',132001:'This message is not approved yet.',132000:'The message’s variables do not match.',132012:'The message’s variables do not match.',132018:'The message’s variables do not match.',132015:'Meta paused this message.',132016:'Meta disabled this message.',131042:'There is a problem with the payment method in Meta.',134011:'Meta’s payment terms still need to be accepted.',131049:'WhatsApp limits promotional messages to this person. Wait at least a day.',131050:'This person turned off promotional messages.',131026:'Could not be delivered. The number may not have WhatsApp.',130403:'This person cannot be contacted.',131048:'WhatsApp limited this number. Stop for today.',131064:'WhatsApp limited this number. Stop for today.',131053:'Meta did not accept the image. Use a normal JPG or PNG.',368:'Meta blocked this account for now.'};
+const FATAL=new Set([190,0,200,10,100,132001,132000,132012,132018,132015,132016,131042,134011,131048,131064,131053,368]),SLOW=new Set([4,80007,130429,131056]);
+async function api(path,opt={}){const c=new AbortController(),k=setTimeout(()=>c.abort(),30000);
+ try{const r=await fetch('https://graph.facebook.com/v27.0/'+path,{...opt,signal:c.signal,credentials:'omit',referrerPolicy:'no-referrer',headers:{Authorization:'Bearer '+B.tok,...opt.headers}}),j=await r.json();
+  if(!r.ok||j.error){const e=new Error(j.error?.message||'Error '+r.status);e.code=j.error?.code;throw e}return j}finally{clearTimeout(k)}}
+const reason=e=>WHY[e.code]||(e.code===undefined?'No answer from Meta. Check the internet connection.':`Meta said: ${e.message}`);
+const part=(t,k)=>(t.components||[]).find(c=>c.type===k);
+const names=t=>[...new Set([...(part(t,'BODY')?.text||'').matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map(m=>m[1]))];
+const needsImage=t=>part(t,'HEADER')?.format==='IMAGE';
+const usable=t=>t.status==='APPROVED'&&part(t,'BODY')&&(t.components||[]).every(c=>c.type==='BODY'||c.type==='FOOTER'||(c.type==='HEADER'&&(c.format==='IMAGE'||(c.format==='TEXT'&&!/\{\{/.test(c.text||''))))||(c.type==='BUTTONS'&&(c.buttons||[]).every(b=>['QUICK_REPLY','PHONE_NUMBER','URL'].includes(b.type)&&!/\{\{/.test(b.url||''))));
+const VAR={name:'First name',year:'Year',signature:'Signature'};
+const value=(v,p)=>String(v.k==='name'?hi(p):v.k==='year'?year():v.k==='signature'?S.sig:v.t||'').replace(/\s+/g,' ').trim();
+const filled=(t,p)=>names(t).reduce((s,n,i)=>s.replace(new RegExp('\\{\\{\\s*'+n+'\\s*\\}\\}','g'),()=>value(B.map[i],p)||`{{${n}}}`),part(t,'BODY').text);
+const blog=()=>{const k=B.t.name+'|'+B.t.language;return(S.blast??={})[k]??={}};
+const already=p=>{const l=blog()[p.id];return l&&l.s!=='fail'&&Date.now()-l.at<60*864e5?l.s:S.sent[SAMEAS[B.t.name]]?.[p.id]===2?'hand':''};
+const today24=()=>{const s=new Set();for(const g of Object.values(S.blast||{}))for(const[id,l]of Object.entries(g))if(l.s!=='fail'&&Date.now()-l.at<864e5)s.add(id);return s};
+const people=()=>S.people.filter(p=>!p.x).sort((a,b)=>a.n.localeCompare(b.n,'pt'));
+const over=()=>{const d=today24();return[...B.pick].filter(id=>!d.has(id)).length+d.size-B.lim};
+
+function openBlast(){if(!B.on){settings();B.back=true;$('b-tok')?.focus();$('s-meta').scrollIntoView({block:'nearest'});return}if(B.run&&!B.run.on)B.run=null;setPick();drawBlast();$('dblast').showModal()}
+const setPick=()=>{B.agree=false;B.pick=new Set(B.t?ticked().filter(p=>!already(p)&&!unsure(p)).map(p=>p.id):[])};
+function drawMeta(){$('s-meta').innerHTML='<span>Sending through Meta</span>'+(B.on?`<div class="from">${ic('ok')}<span>Connected to <b>${esc(B.name)}</b> ${esc(B.num)}</span><button type="button" class="link" data-act="bbye">Disconnect</button></div>`:
+`<label class="f">Access token<input id="b-tok" type="password" autocomplete="off" spellcheck="false" placeholder="EAA…"></label><div class="two"><label class="f">Phone Number ID<input id="b-pid" inputmode="numeric" autocomplete="off" value="${esc(S.api?.pid||'')}"></label><label class="f">Messaging account ID<input id="b-wid" inputmode="numeric" autocomplete="off" value="${esc(S.api?.wid||'')}"></label></div>
+<p class="err" id="s-err" role="alert"></p><button type="button" class="btn" data-act="bcon" id="b-con" ${B.busy?'disabled':''}>${B.busy?'Connecting…':'Connect'}</button><p class="note">All three are on Meta’s <b>Step 1. Try it out</b> page. The token is never saved: paste it again after you close or reload this page.</p>`)}
+function drawBlast(){const o=$('bl'),f=$('blf');$('t5').textContent=B.run?(B.run.on?'Sending':'Finished'):'Send message';$('dblast').classList.toggle('wide',!B.run);
+ if(B.run){drawRun();return}
+ const T=B.tpls.filter(usable),wait=B.tpls.filter(t=>['PENDING','IN_APPEAL'].includes(t.status)).map(t=>t.name);
+ const head=`<div class="from">${ic('ok')}<span>Sending from <b>${esc(B.name)}</b> ${esc(B.num)}</span><button type="button" class="link" data-act="bset">Change</button></div>`;
+ if(!B.t){o.innerHTML=head+`<p>No approved message to send yet.</p>${wait.length?`<p class="note">Waiting for Meta: ${esc(wait.join(', '))}</p>`:''}`;f.innerHTML='<button type="button" class="btn" data-act="close">Close</button><button type="button" class="btn go" data-act="bagain">Check again</button>';return}
+ const t=B.t,V=names(t);
+ o.innerHTML=head+`<div class="split"><div class="col">
+<div class="f"><span>Message</span><button type="button" class="pick" data-act="btpl" aria-haspopup="menu"><span>${esc(t.name)}</span>${ic('up','down')}</button>${wait.length?`<small class="note">Waiting for Meta: ${esc(wait.join(', '))}</small>`:''}</div>
+${needsImage(t)?`<div class="f"><span>Image</span><label class="pick file">${ic('pic')}<span>${B.file?esc(B.file.name):'Choose a JPG or PNG'}</span><input id="b-img" type="file" accept="image/jpeg,image/png"></label></div>`:''}
+${V.length?`<div class="f"><span>Filled in with</span>${V.map((n,i)=>`<div class="var"><code>{{${esc(n)}}}</code><button type="button" class="pick" data-act="bvar" data-i="${i}" aria-haspopup="menu"><span>${B.map[i].k==='text'?'Fixed text':VAR[B.map[i].k]}</span>${ic('up','down')}</button>${B.map[i].k==='text'?`<input data-fix="${i}" aria-label="Text for ${esc(n)}" value="${esc(B.map[i].t||'')}">`:''}</div>`).join('')}</div>`:''}
+<div class="f"><span id="b-n"></span><ul id="b-list" class="ticks"></ul></div></div>
+<div class="wall mini"><div class="bub"><img id="b-prev" alt="" ${B.url?`src="${B.url}"`:'hidden'}><p lang="${esc(t.language.slice(0,2))}" id="b-text"></p>${part(t,'FOOTER')?`<small>${esc(part(t,'FOOTER').text)}</small>`:''}</div></div></div>`;
+ f.innerHTML=`<label class="agree"><input type="checkbox" id="b-agree" ${B.agree?'checked':''}><span>Everyone ticked agreed to get messages from me</span></label><p class="err" id="berr" role="alert"></p><button class="btn go" id="b-go"></button>`;
+ $('b-list').innerHTML=ticked().map(p=>{const a=already(p);return`<li><label><input type="checkbox" data-p="${esc(p.id)}" ${B.pick.has(p.id)?'checked':''}><b>${esc(p.n)}</b><span>${a==='check'?'Check in WhatsApp':a?'Already sent':unsure(p)?`Check the name: ${esc(hi(p))}?`:esc(p.p)}</span></label></li>`}).join('')||'<li class="note" style="padding:10px">Tick people in the list first.</li>';count()}
+function count(){const n=B.pick.size,p=ticked().find(p=>B.pick.has(p.id))||ticked()[0]||{n:'Ana',id:''},miss=B.map.some(v=>!value(v,p)),x=over();
+ $('b-text').textContent=filled(B.t,p);$('b-n').textContent=n===ticked().length?'Who gets it':`Who gets it: ${n} of the ${ticked().length} you ticked`;
+ $('berr').textContent=x>0?`This account can message ${B.lim} new people a day. Untick ${x}.`:miss&&B.map.some(v=>v.k==='signature'&&!S.sig)?'Add your signature in Settings first.':'';
+ $('b-go').innerHTML=ic('send')+many(n);$('b-go').disabled=!n||!B.agree||miss||x>0||(needsImage(B.t)&&!B.file)}
+function setTpl(t){B.t=t||null;B.agree=false;B.pick.clear();if(!t)return;const b=part(t,'BODY'),ex=b.example?.body_text?.[0]||[],nx=b.example?.body_text_named_params||[],V=names(t);
+ B.map=V.map((n,i)=>{const e=String(ex[i]??nx.find(x=>x.param_name===n)?.example??'');return/^20\d\d$/.test(e)?{k:'year'}:i===0?{k:'name'}:i===V.length-1||/sign|assin|consultor/i.test(n)?{k:'signature'}:{k:'text',t:e}});
+ setPick()}
+async function load(){const T=await api(S.api.wid+'/message_templates?fields=name,status,language,category,components&limit=200');B.tpls=T.data||[];const L=B.tpls.filter(usable);setTpl(L.find(t=>t.language==='pt_PT')||L[0])}
+async function connect(){if(B.busy||B.on)return;const e=$('s-err'),tok=$('b-tok').value.replace(/^\s*Bearer\s+/i,'').replace(/\s/g,''),pid=$('b-pid').value.replace(/\D/g,''),wid=$('b-wid').value.replace(/\D/g,''),g=$('b-con');
+ if(!tok||!pid||!wid){e.textContent='Fill in all three.';return}
+ B.busy=true;g.disabled=true;g.textContent='Connecting…';e.textContent='';B.tok=tok;S.api={pid,wid};
+ try{let n;try{n=await api(pid+'?fields=display_phone_number,verified_name,whatsapp_business_manager_messaging_limit')}catch(x){if(x.code!==100)throw x;n=await api(pid+'?fields=display_phone_number,verified_name')}
+  const m=/TIER_(\d+)(K?)/.exec(n.whatsapp_business_manager_messaging_limit||'');B.lim=/UNLIM/.test(n.whatsapp_business_manager_messaging_limit||'')?Infinity:m?m[1]*(m[2]?1000:1):250;
+  B.name=n.verified_name||'WhatsApp';B.num=n.display_phone_number||'';await load();save();B.busy=false;B.on=true;const back=B.back&&$('dset').open;drawMeta();if(back){$('dset').close();openBlast()}}
+ catch(x){B.tok='';B.busy=false;const g=$('b-con'),e=$('s-err');if(g){g.disabled=false;g.textContent='Connect'}if(e)e.textContent=reason(x)}}
+const nap=ms=>new Promise(r=>setTimeout(r,ms));
+async function sendAll(){const t=B.t,L=ticked().filter(p=>B.pick.has(p.id));if(!L.length)return;$('b-go').disabled=true;before=null;$('toast').hidden=true;
+ const R=B.run={on:true,stop:false,L,res:{},note:'',pid:S.api.pid};drawBlast();
+ const put=(p,s,why)=>{R.res[p.id]={s,why};blog()[p.id]={s,at:Date.now()};before=null;const o=SAMEAS[t.name];if(o&&s==='ok')(S.sent[o]??={})[p.id]=2;if(s==='ok')touched(p.id,2);save();drawRun()};
+ try{
+  if(needsImage(t)&&!B.media){const d=new FormData();d.append('messaging_product','whatsapp');d.append('type',B.file.type);d.append('file',B.file,B.file.type==='image/png'?'image.png':'image.jpg');B.media=(await api(R.pid+'/media',{method:'POST',body:d})).id}
+  for(const p of L){if(R.stop)break;if(p.x)continue;put(p,'check','Sending…');
+   const V=names(t),C=[];if(needsImage(t))C.push({type:'header',parameters:[{type:'image',image:{id:B.media}}]});
+   if(V.length)C.push({type:'body',parameters:V.map((n,i)=>({type:'text',...(/^\d+$/.test(n)?{}:{parameter_name:n}),text:value(B.map[i],p)}))});
+   const body=JSON.stringify({messaging_product:'whatsapp',recipient_type:'individual',to:p.p.slice(1),type:'template',template:{name:t.name,language:{code:t.language},...(C.length?{components:C}:{})}});
+   let tries=0,end=false;for(;;){try{const r=await api(R.pid+'/messages',{method:'POST',headers:{'Content-Type':'application/json'},body});const st=r.messages?.[0]?.message_status;put(p,'ok',st&&st!=='accepted'?'WhatsApp is holding it for a check':'');break}
+    catch(x){if(SLOW.has(x.code)&&tries++<2&&!R.stop){await nap(R.wait??15000);continue}
+     if(x.code===undefined||[1,2,131000,131016].includes(x.code)){put(p,'check','No clear answer. Check in WhatsApp before trying again.');R.note=reason(x);end=true}
+     else{put(p,'fail',reason(x));if(FATAL.has(x.code)||SLOW.has(x.code)){R.note=reason(x);end=true}}break}}
+   if(end)break;await nap(R.gap??1200)}
+ }catch(x){R.note=reason(x)}
+ R.on=false;for(const p of L)if(['ok','check'].includes(R.res[p.id]?.s))P.delete(p.id);setPick();B.agree=false;draw();drawBlast()}
+function drawRun(){const R=B.run,v=Object.values(R.res),n=k=>v.filter(x=>x.s===k).length,done=v.filter(x=>x.why!=='Sending…').length,left=R.L.length-done,W={ok:'two',fail:'x',check:'ban'};
+ $('bl').innerHTML=`<div class="big"><b>${n('ok')}</b> of ${R.L.length} handed to WhatsApp</div><i class="line" style="--w:${done/R.L.length*100}%"></i>${R.note?`<p class="err" role="alert">${esc(R.note)}</p>`:''}${!R.on&&left?`<p class="note">${left} not sent. You can send to them later.</p>`:''}
+<ul class="ticks">${R.L.filter(p=>R.res[p.id]).reverse().slice(0,300).map(p=>{const r=R.res[p.id],s=r.why==='Sending…'?'':r.s;return`<li class="r"><b>${esc(p.n)}</b><span class="${s==='fail'?'bad':''}">${esc(r.why||'Sent')}</span>${s?ic(W[s],s==='ok'?'tick two':s==='fail'?'bad':''):''}</li>`}).join('')}</ul>${R.on?'':'<p class="note">Meta confirms it took the message, not that it reached the phone.</p>'}`;
+ $('blf').innerHTML=R.on?`<button type="button" class="btn" data-act="bstop" ${R.stop?'disabled':''}>${R.stop?'Stopping…':'Stop'}</button>`:(ticked().length?'<button type="button" class="btn" data-act="bmore">Send to the rest</button>':'')+'<button type="button" class="btn go" data-act="close">Done</button>'}
+Object.assign(ACT,{blast:openBlast,
+ bbye:()=>{B.tok='';B.on=false;B.tpls=[];B.t=null;B.media=null;drawMeta();$('b-tok').focus()},bcon:connect,bset:()=>{$('dblast').close();settings();B.back=true},
+ bagain:async()=>{try{await load()}catch(e){toast(reason(e))}drawBlast()},
+ btpl:b=>menu(b,B.tpls.filter(usable).map(t=>[t===B.t?'ok':'',t.name+' ('+t.language+')',()=>{setTpl(t);drawBlast()}])),
+ bvar:b=>{const i=+b.dataset.i;menu(b,[...Object.entries(VAR),['text','Fixed text']].map(([k,l])=>[B.map[i].k===k?'ok':'',l,()=>{B.map[i]={k,t:''};drawBlast()}]))},
+ pall:()=>{for(const i of items())if(!i.p.x)P.add(i.p.id);draw()},pnone:()=>{P.clear();draw()},
+ bstop:()=>{B.run.stop=true;drawRun()},bmore:()=>{B.run=null;ticked().length?drawBlast():$('dblast').close()}});
+$('fblast').onsubmit=e=>{e.preventDefault();if(!B.run&&B.t&&!$('b-go').disabled)sendAll()};
+$('bl').oninput=e=>{const d=e.target.dataset;if(d.fix!==undefined){B.map[d.fix].t=e.target.value;count()}};
+$('dblast').onchange=e=>{const t=e.target;if(t.dataset.p){t.checked?B.pick.add(t.dataset.p):B.pick.delete(t.dataset.p);B.agree=false;$('b-agree').checked=false;count()}
+ if(t.id==='b-agree'){B.agree=t.checked;count()}
+ if(t.id==='b-img'){const f=t.files[0];if(!f)return;if(!/^image\/(jpeg|png)$/.test(f.type)||f.size>5*1048576){$('berr').textContent='Use a JPG or PNG up to 5 MB.';return}B.file=f;B.media=null;if(B.url)URL.revokeObjectURL(B.url);B.url=URL.createObjectURL(f);drawBlast()}};
+$('dblast').oncancel=e=>{if(B.run?.on)e.preventDefault()};$('dblast').onclose=()=>{if(B.run&&!B.run.on&&!$('dblast').open)B.run=null};
+addEventListener('beforeunload',e=>{if(B.run?.on)e.preventDefault()});
+
+const who=()=>items().find(x=>x.id===sel).p;
+const greet=p=>ask('First name','Used in the messages to this person',hi(p),v=>{p.g=v;save();draw()});
+const show=()=>$('list').querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'});
+async function copy(){try{await navigator.clipboard.writeText(backup());toast('List copied. Keep it in your notes.')}catch(e){openAdd('paste');$('bulk').value=backup();say('Could not copy by itself. Select the list above and copy it.')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(menuEl&&e.target.isConnected&&!menuEl.contains(e.target)&&!b?.hasAttribute('aria-haspopup'))shut();if(b)ACT[b.dataset.act](b);else if(e.target.tagName==='DIALOG')e.target.close()});
+$('how').onclick=e=>{if(e.target.dataset.how){how=e.target.dataset.how;say('');drawHow()}};
+function setAdd(f){addTone=f;for(const b of $('addtone').children)b.setAttribute('aria-pressed',b.dataset.f===f)}
+$('addtone').onclick=e=>{if(e.target.dataset.f)setAdd(e.target.dataset.f)};
+// Copy on press, before the new window takes the focus.
+$('chat').addEventListener('mousedown',e=>{if(e.button===0&&!PHONE&&e.target.closest('[data-act=open]'))copyPic(items().find(x=>x.id===sel).o)});
+$('s-pics').onclick=e=>{const b=e.target.closest('[data-p]');if(b)setPic(b.dataset.p,b.dataset.v||null)};
+$('s-pics').onchange=async e=>{const f=e.target.files[0],o=e.target.dataset.o;if(!f)return;const u=URL.createObjectURL(f);try{setPic(o,paint(await load1(u),1280).toDataURL('image/jpeg',.86))}catch(x){toast('That file is not a picture this browser can open.')}URL.revokeObjectURL(u)};
+$('s-sig').oninput=e=>{S.sig=e.target.value;save();draw()};$('fset').onsubmit=e=>{e.preventDefault();if(!B.on&&$('b-tok').value.trim())connect();else $('dset').close()};$('dset').onclose=()=>{if(!$('dset').open)B.back=false};
+$('s-meta').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();connect()}};
+$('s-via').onclick=e=>{if(e.target.dataset.n){S.via=e.target.dataset.n;save();draw();drawSet()}};
+$('tone').onclick=e=>{if(e.target.dataset.tone){tone=e.target.dataset.tone;drawText()}};
+$('txt').oninput=e=>{const a=wants().join();S.texts[textOcc+tone]=e.target.value;save();if(wants().join()!==a)drawExtra();draw()};
+$('extra').oninput=e=>{(S.extra[textOcc]??={})[e.target.dataset.x]=e.target.value;save();draw()};
+$('q').oninput=()=>{max=200;draw()};$('pq').oninput=()=>drawPick();
+$('found').onchange=e=>{const i=+e.target.dataset.c;e.target.checked?chosen.add(i):chosen.delete(i);drawPick(true)};
+$('h-one').onsubmit=e=>{e.preventDefault();addGo()};$('t').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addGo()}};
+$('fask').onsubmit=e=>{e.preventDefault();const v=$('askv').value.trim();if(!v)return;$('dask').close();asked(v)};
+$('vcf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const seen=new Set();picks=vcards(await f.text()).filter(x=>!seen.has(x.p)&&seen.add(x.p)).sort((a,b)=>a.n.localeCompare(b.n,'pt'));e.target.value='';chosen.clear();drawPick();say(picks.length?`${picks.length} contacts found. Tick the ones to add.`:'No mobile numbers found in that file.')};
+$('dadd').onclose=()=>{picks=[];chosen.clear();cli=false;$('pq').value=''};
+$('list').onchange=e=>{const id=e.target.dataset.pick;if(id){e.target.checked?P.add(id):P.delete(id);drawPicks()}};
+$('list').onkeydown=e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();const B=[...$('list').querySelectorAll('button.who')],k=B.findIndex(b=>b.dataset.id===sel),n=B[k+(e.key==='ArrowDown'?1:-1)];if(n){sel=n.dataset.id;draw();show();$('list').querySelector('[aria-current=true]').focus()}};
+addEventListener('resize',()=>shut());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&drawn!==now()&&!document.querySelector('dialog[open]')&&!menuEl)draw()});
+
+const start=d=>{let L=null;try{L=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ const md=now().slice(5);S={...structuredClone(BLANK),occ:md>='12-26'||md<='01-10'?'ano':'natal',...(d?.people?d:L||{})};S.tab??='all';for(const g of Object.values(S.blast||{}))for(const l of Object.values(g))if(!l.s)l.s='check';draw()};
+window.claude?.hot?.snapshot(()=>S);
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
