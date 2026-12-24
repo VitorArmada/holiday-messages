@@ -116,7 +116,7 @@ section>h2{font-size:17px;font-weight:600;margin-bottom:12px}
 <div class="db"><label class="f">Your signature<input id="s-sig" maxlength="80" autocomplete="off" lang="pt-PT" placeholder="Nome Apelido"></label>
 <div class="row" id="s-viarow"><span>Open WhatsApp in</span><div class="seg" id="s-via" role="group" aria-label="Open WhatsApp in"><button type="button" data-n="app">App</button><button type="button" data-n="web">Browser</button></div></div>
 <div class="row" id="s-help"><span>Helper for Windows</span><a class="btn" href="holiday-helper.ahk" download>Download</a></div>
-<p class="note" id="s-helpn">Adds the picture and text in the WhatsApp app when you click Open WhatsApp. You press send. It needs AutoHotkey v2.</p>
+<p class="note" id="s-helpn">Adds the picture and text in the WhatsApp app when you click Open WhatsApp. You check it and press F8 to send. It needs AutoHotkey v2.</p>
 <div class="links"><button type="button" class="link" data-act="copy">Copy my list as backup</button><button type="button" class="link" data-act="again" id="s-again"></button></div></div>
 <div class="df"><button class="btn go">Done</button></div></form></dialog>
 <dialog id="dsend" aria-labelledby="t5" style="width:min(520px,calc(100vw - 32px))"><form id="fsend" novalidate style="display:contents"><div class="dh"><h2 id="t5"></h2><button type="button" class="icon" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="db" id="bl"></div><div class="df" id="blf"></div></form></dialog>
@@ -255,7 +255,7 @@ function drawQ(){if(!Q.open)document.title=TITLE;const n=Q.L.length,p=qp();
  const x=picOf(Q.o).src,nx=qp(Q.i+1),m=fill(p,Q.o).m,to=(p,c,a,t)=>`<a class="btn ${c}" href="${esc(wa(p,fill(p,Q.o).m))}" ${inApp()?'':'target="_blank" rel="noopener"'} data-t="${esc(tab(p))}" data-act="${a}">${t}</a>`;
  $('t5').textContent=`${Q.i+1} of ${n}`;
  $('bl').innerHTML=`<i class="line" style="--w:${Q.i/n*100}%"></i><div><p class="now">${esc(p.n)}</p><p class="note">${esc(p.p)}</p></div>
-${Q.open?`<ol class="steps"><li>${x?(PHONE?'Attach the picture in WhatsApp.':'Wait for the picture and text. No helper? Press <b>Ctrl+V</b> for the picture.'):'Check the message in WhatsApp.'}</li><li>Check that the text is there and press <b>send</b>.</li><li>Come back here for the next one.</li></ol>`:`<div class="bub small">${x?`<img src="${esc(x)}" alt="">`:''}<p lang="pt-PT">${esc(m)}</p></div>`}
+${Q.open?`<ol class="steps"><li>${x?(PHONE?'Attach the picture in WhatsApp.':'Wait for the picture and text. No helper? Press <b>Ctrl+V</b> for the picture.'):'Check the message in WhatsApp.'}</li><li>Check that the text is there and send it.</li><li>Come back here for the next one.</li></ol>`:`<div class="bub small">${x?`<img src="${esc(x)}" alt="">`:''}<p lang="pt-PT">${esc(m)}</p></div>`}
 ${PHONE?'':`<p class="note">${inApp()?'Opens in the WhatsApp app. <button type="button" class="link" data-act="qvia" data-v="web">Nothing opened?</button>':'Opens a new tab each time. <button type="button" class="link" data-act="qvia" data-v="app">Use the WhatsApp app instead</button>'}</p>`}`;
  $('blf').innerHTML=`<button type="button" class="btn" data-act="qskip">Skip</button>`+(Q.open?to(p,'','qagain','Open again')+(nx?to(nx,'go','qnext','Sent, next'):'<button type="button" class="btn go" data-act="qlast">Sent, finish</button>'):to(p,'go','qopen',ic('send')+'Open WhatsApp'))}
 // The link must open before the screen changes, and a double click must not skip anybody.

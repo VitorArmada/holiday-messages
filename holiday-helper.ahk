@@ -1,11 +1,11 @@
-; Holiday messages: helper for Windows (AutoHotkey v2)  -  version 6
+; Holiday messages: helper for Windows (AutoHotkey v2)  -  version 7
 ;
 ; It waits in the background. When you click "Open WhatsApp" or "Sent, next" on the page,
 ; it adds the picture and the text to the chat that opens in the WhatsApp app.
-; YOU press send. This script never sends a message.
+; Nothing is sent until you check it and press F8. One press = one person.
 ;
 ; The box on the left of the screen says when to wait and when to send.
-; F8 = the same as clicking the green button on the page (optional).
+; F8 = send the message on screen and open the next person.
 ; F9 = close this script.
 
 #Requires AutoHotkey v2.0
@@ -14,10 +14,11 @@ SetTitleMatchMode 2
 CoordMode "Pixel", "Screen"
 
 pageTitle := "Holiday messages"
-chatWait := 1500    ; milliseconds for the chat to load. Slow PC: try 3000.
+chatWait := 900     ; milliseconds for the chat to load. Slow PC: try 3000.
 readyText := ""     ; the text of the message that is waiting to be sent
 failed := false     ; true when the last chat is not complete
 busy := false
+readyLook := []     ; what the chat looked like when picture and text were in
 
 ; Close older copies of this script.
 DetectHiddenWindows true
@@ -34,7 +35,7 @@ boxHead := box.AddText("w320 r1", "")
 box.SetFont("s13 norm cWhite", "Segoe UI")
 boxBody := box.AddText("w320 r5", "")
 
-Sign("start", "READY", "On the page, tick the people, click Send, then click Open WhatsApp.")
+Sign("start", "READY  (v7)", "On the page, tick the people, click Send, then click Open WhatsApp.")
 
 lastTitle := OpenTitle()
 SetTimer Watch, 150
@@ -49,22 +50,24 @@ OpenTitle() {
 }
 
 Watch() {
-    global lastTitle, busy
+    global lastTitle, busy, readyText
     if busy
         return
     title := OpenTitle()
     if (title = "" || title = lastTitle)
         return
     lastTitle := title
-    if !InStr(title, "[")
-        return Sign("start", "READY", "On the page, tick the people, click Send, then click Open WhatsApp.")
+    if !InStr(title, "[") {
+        readyText := ""
+        return Sign("start", "READY  (v7)", "On the page, tick the people, click Send, then click Open WhatsApp.")
+    }
     busy := true
     try Prepare(title)
     finally busy := false
 }
 
 Prepare(title) {
-    global failed, readyText
+    global failed, readyText, readyLook
     readyText := ""
     failed := true
     Sign("wait", "WAIT", "Adding the picture and text.`nDon't touch the mouse or the keyboard.")
@@ -78,13 +81,15 @@ Prepare(title) {
     wrong := FillChat()
     if (wrong != "")
         return Problem(wrong)
+    readyLook := Look()
     failed := false
-    Sign("go", "SEND NOW", "1. Check the name, picture and text.`n2. Press send in WhatsApp.`n3. On the page, click Sent, next (or press F8).")
+    Sign("go", "CHECK IT", "Name, picture and text all right?`nPress F8: it sends and opens the next person.")
 }
 
-; F8: the green button on the page, or "Open again" when the last chat was not complete.
+; F8: sends the message that is ready, then presses the green button on the page.
+; When the last chat was not complete it presses "Open again" instead, and sends nothing.
 PressOnPage() {
-    global busy
+    global busy, readyText
     if busy
         return
     KeyWait "F8"
@@ -92,8 +97,14 @@ PressOnPage() {
     try {
         if !WinExist(pageTitle)
             return Problem("Open the Holiday messages page first, in its own window.")
-        if (readyText != "" && WhatsAppInFront() && StillThere())
-            return Sign("bad", "NOT SENT YET", "This message is still in the chat.`nPress send in WhatsApp first.")
+        if (readyText != "") {
+            if !WhatsAppInFront()
+                return Sign("bad", "NOT SENT YET", "Click on the WhatsApp chat, then press F8.`nAlready sent it yourself? Click Sent, next on the page.")
+            wrong := SendIt()
+            if (wrong != "")
+                return Problem(wrong)
+            readyText := ""
+        }
         WinActivate pageTitle
         if !WinWaitActive(pageTitle, , 2)
             return Problem("Could not switch to the page. Click on it and use the green button.")
@@ -180,11 +191,26 @@ CopyBox() {
     return copied
 }
 
-StillThere() {
+; Sends the message that is ready. Returns what went wrong, or "" when it went out.
+SendIt() {
     picture := ClipboardAll()
-    copied := CopyBox()
+    typed := CopyBox()
     SetClip(picture)
-    return copied != "" && Squash(copied) = Squash(readyText)
+    pictureOpen := !Changed(readyLook, Look())
+    if (typed = "")   ; nothing to send: sent by hand already, or the text is not selected
+        return pictureOpen ? "Click once on the text under the picture, then press F8." : ""
+    if !pictureOpen
+        return "The picture is not open any more. On the page, click Open again."
+    Sign("wait", "SENDING", "Don't touch the mouse or the keyboard.")
+    Send "{Enter}"
+    start := A_TickCount
+    while !Changed(readyLook, Look()) {
+        if (A_TickCount - start > 6000)
+            return "It did not send. Press send in WhatsApp yourself, then click Sent, next on the page."
+        Sleep 200
+    }
+    Sleep 1200
+    return ""
 }
 
 ; Colours of 30 points in the chat. The opened picture covers the chat, so most of them change.
