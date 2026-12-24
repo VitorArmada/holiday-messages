@@ -281,6 +281,8 @@ const ACT={settings,copy,send:start,add:()=>openAdd(),addgo:addGo,close:b=>b.clo
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(menuEl&&e.target.isConnected&&!menuEl.contains(e.target)&&!b?.hasAttribute('aria-haspopup'))shut();if(b)ACT[b.dataset.act](b,e);else if(e.target.tagName==='DIALOG'&&e.target.id!=='dsend')e.target.close()});
 // Copy on press, before the new window takes the focus.
 $('list').addEventListener('mousedown',e=>{if(e.button===0&&!PHONE&&e.target.closest('[data-act=open]'))copyPic(cur().o)});
+// Keys for the F8 script, wherever the focus is: N = main button, O = open the same person again.
+document.addEventListener('keydown',e=>{if(!Q||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;const a={KeyN:'.go',KeyO:'[data-act=qagain]'}[e.code],b=a&&qp()&&$('blf').querySelector(a);if(b){e.preventDefault();b.click()}});
 $('dsend').addEventListener('mousedown',e=>{if(e.button===0&&!PHONE&&e.target.closest('[data-act=qopen],[data-act=qnext],[data-act=qagain]'))copyPic(Q.o,true)});$('dsend').onclose=()=>{if(!$('dsend').open){Q=null;document.title=TITLE}};
 $('list').onchange=e=>{const id=e.target.dataset.pick;if(id){e.target.checked?P.add(id):P.delete(id);drawMsg();drawPicks()}};
 $('mlinks').onchange=async e=>{const f=e.target.files?.[0],o=cur().o;if(!f)return;const u=URL.createObjectURL(f);try{setPic(o,paint(await load1(u),1280).toDataURL('image/jpeg',.86))}catch(x){toast('That file is not a picture this browser can open.')}URL.revokeObjectURL(u)};
