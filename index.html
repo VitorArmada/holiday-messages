@@ -244,7 +244,7 @@ async function copy(){try{await navigator.clipboard.writeText(backup());toast('L
 // One after another: opens WhatsApp for each ticked person. "Sent, next" marks this one and opens the next in the same click.
 let Q=null,qAt=0;
 const qp=(i=Q.i)=>S.people.find(p=>p.id===Q.L[i]);
-function start(){const k=cur();if(why(k)||!ticked().length)return;Q={L:ticked().map(p=>p.id),o:k.o,i:0,open:false,sent:0,skip:0};drawQ();$('dsend').showModal();focusQ()}
+function start(){const k=cur();if(why(k)||!ticked().length)return;Q={L:ticked().map(p=>p.id),o:k.o,i:0,open:false,sent:0,skip:0};drawQ();$('dsend').showModal();focusQ();if(!PHONE)copyPic(Q.o,true)}
 const focusQ=()=>$('blf').querySelector('.go')?.focus();
 function drawQ(){const n=Q.L.length,p=qp();
  if(!p){$('t5').textContent='Done';$('bl').innerHTML=`<div class="big"><b>${Q.sent}</b> sent</div>${Q.skip?`<p class="note">${Q.skip} skipped. They are still ticked.</p>`:''}`;$('blf').innerHTML='<button type="button" class="btn go" data-act="close">Close</button>';return}
